@@ -1,0 +1,104 @@
+import argparse
+import csv
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import httpx
+
+from menuqa.harness.batches import chunk, make_zip
+from menuqa.harness.metrics import compute_metrics
+
+VALIDATE_TIMEOUT = 600.0
+WARMUP_TIMEOUT = 300.0
+
+
+def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client) -> list[dict]:
+    """Validate rows in batches of 20, saving each raw response; saved batches are skipped."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    out = []
+    for i, batch in enumerate(chunk(rows)):
+        path = run_dir / f"batch_{i:03d}.json"
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            resp = http.post(
+                "/validate",
+                files={"batch": ("batch.zip", make_zip(batch, data_dir), "application/zip")},
+                timeout=VALIDATE_TIMEOUT,
+            )
+            if resp.status_code != 200:
+                raise RuntimeError(f"batch {i}: service answered {resp.status_code}: {resp.text[:300]}")
+            data = resp.json()
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        by_file = {r["file"]: r for r in data["results"]}
+        for row in batch:
+            res = by_file.get(row["file"])
+            if res is None:
+                raise RuntimeError(f"batch {i}: no result for {row['file']}")
+            out.append({**row, "approved": res["approved"], "rules": res["rules"],
+                        "reasons": res.get("reasons"), "time_ms": res.get("time_ms"),
+                        "error": res.get("error"),
+                        "validator_version": data.get("validator_version")})
+    return out
+
+
+def load_rows(split: str, category: str | None) -> list[dict]:
+    with open(Path("labels") / f"{split}.csv", encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    return [r for r in rows if category is None or r["category"] == category]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="menuqa.harness.run")
+    ap.add_argument("--split", choices=["test", "tune"], default="test")
+    ap.add_argument("--category")
+    ap.add_argument("--url", default="http://localhost:8000")
+    ap.add_argument("--resume", type=Path)
+    a = ap.parse_args(argv)
+
+    run_dir = a.resume or Path("runs") / datetime.now().strftime("%Y%m%d-%H%M%S")
+    meta_path = run_dir / "meta.json"
+    if a.resume:
+        if not meta_path.exists():
+            print(f"error: {meta_path} not found", file=sys.stderr)
+            return 1
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if (meta["split"], meta["category"]) != (a.split, a.category):
+            print(f"error: run was split={meta['split']} category={meta['category']}; "
+                  "pass matching --split/--category", file=sys.stderr)
+            return 1
+    else:
+        run_dir.mkdir(parents=True)
+        meta = {"split": a.split, "category": a.category}
+        meta_path.write_text(json.dumps(meta), encoding="utf-8")
+
+    rows = load_rows(a.split, a.category)
+    start = time.monotonic()
+    try:
+        with httpx.Client(base_url=a.url) as http:
+            http.post("/warmup", timeout=WARMUP_TIMEOUT).raise_for_status()
+            results = execute(rows, Path("data") / a.split, run_dir, http)
+    except (httpx.HTTPError, RuntimeError) as e:
+        print(f"run stopped: {e}\nresume with: --resume {run_dir.as_posix()}", file=sys.stderr)
+        return 1
+
+    m = compute_metrics(results)
+    timed = [r["time_ms"] for r in results if r["time_ms"] is not None]
+    meta.update(
+        validator_version=results[0]["validator_version"] if results else None,
+        duration_s=round(time.monotonic() - start, 1),
+        seconds_per_image=round(sum(timed) / 1000 / len(timed), 3) if timed else None,
+        images=len(results),
+    )
+    (run_dir / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    meta_path.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"{run_dir}: accuracy {m['overall'].accuracy:.3f}, errors {m['errors']}, "
+          f"{meta['seconds_per_image']} s/image")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

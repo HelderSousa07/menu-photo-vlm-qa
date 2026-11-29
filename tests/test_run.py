@@ -1,0 +1,64 @@
+import csv
+import io
+import json
+import zipfile
+
+import httpx
+import pytest
+
+from menuqa.harness.run import execute
+
+
+def make_rows(tmp_path, n=45):
+    rows = []
+    for i in range(n):
+        (tmp_path / f"f{i}.jpg").write_bytes(b"x")
+        rows.append({"file": f"f{i}.jpg", "category": "c", "item_name": "Pizza",
+                     "expected": "aprovada", "violated_rule": ""})
+    return rows
+
+
+def _zip_of(req):
+    body = req.read()
+    return body[body.index(b"PK\x03\x04"):body.rindex(b"PK\x05\x06") + 22]
+
+
+def client(calls, fail_on=None):
+    def handler(req):
+        calls.append(1)
+        if fail_on == len(calls):
+            return httpx.Response(503, json={"detail": "down"})
+        z = zipfile.ZipFile(io.BytesIO(_zip_of(req)))
+        files = [r["file"] for r in csv.DictReader(io.StringIO(z.read("manifest.csv").decode("utf-8")))]
+        return httpx.Response(200, json={"validator_version": "v", "results": [
+            {"file": f, "approved": True, "rules": {}, "reasons": [], "time_ms": 10, "error": None}
+            for f in files]})
+    return httpx.Client(transport=httpx.MockTransport(handler), base_url="http://t")
+
+
+def test_execute_saves_each_batch_and_joins_labels(tmp_path):
+    rows = make_rows(tmp_path)
+    run = tmp_path / "run"
+    out = execute(rows, tmp_path, run, client([]))
+    assert [r["file"] for r in out] == [r["file"] for r in rows]
+    assert out[0]["approved"] is True and out[0]["expected"] == "aprovada"
+    assert sorted(p.name for p in run.glob("batch_*.json")) == [
+        "batch_000.json", "batch_001.json", "batch_002.json"]
+
+
+def test_resume_skips_saved_batches(tmp_path):
+    rows = make_rows(tmp_path)
+    run = tmp_path / "run"
+    execute(rows[:20], tmp_path, run, client([]))
+    calls = []
+    out = execute(rows, tmp_path, run, client(calls))
+    assert len(calls) == 2 and len(out) == 45
+
+
+def test_503_stops_and_keeps_saved_batches(tmp_path):
+    rows = make_rows(tmp_path)
+    run = tmp_path / "run"
+    with pytest.raises(RuntimeError, match="503"):
+        execute(rows, tmp_path, run, client([], fail_on=2))
+    assert (run / "batch_000.json").exists() and not (run / "batch_001.json").exists()
+    assert json.loads((run / "batch_000.json").read_text())["validator_version"] == "v"
