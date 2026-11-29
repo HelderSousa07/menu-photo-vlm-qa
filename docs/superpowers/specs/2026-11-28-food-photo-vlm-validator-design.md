@@ -63,7 +63,7 @@ Refinamento decidido após o teste de velocidade: a primeira chamada pede **só 
 | `no_hands` | Sem mãos ou pessoas | aparecem mãos, rostos ou pessoas |
 | `matches_name` | Bate com o nome do item | o prato não é o que o nome diz |
 | `real_photo` | Foto real | é ilustração, desenho ou imagem estilizada |
-| `whole_centered` | Prato inteiro e centralizado | o prato está cortado ou muito fora do centro |
+| `whole_centered` | Prato é o assunto principal e está bem enquadrado | o prato está cortado pela metade pela borda ou muito fora do centro (close-up que mostra o prato como assunto principal passa; decisão do autor em 2026-11-28, porque o Food-101 é majoritariamente close-up) |
 
 Uma imagem é **aprovada** só se todas as regras passam.
 
