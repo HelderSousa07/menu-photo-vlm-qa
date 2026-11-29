@@ -80,3 +80,51 @@ def test_resume_accumulates_duration(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     main(["--split", "tune", "--resume", str(run)])
     assert json.loads((run / "meta.json").read_text())["duration_s"] >= 68.0
+
+
+def _resume_setup(tmp_path, monkeypatch, versions):
+    (tmp_path / "labels").mkdir()
+    rows = "".join(f"pizza/{i}.jpg,pizza,Pizza,aprovada,,original,true\n" for i in range(len(versions) * 20))
+    (tmp_path / "labels" / "tune.csv").write_text(
+        "file,category,item_name,expected,violated_rule,origin,human_reviewed\n" + rows, encoding="utf-8")
+    run = tmp_path / "runs" / "20260101-000001"
+    run.mkdir(parents=True)
+    (run / "meta.json").write_text(json.dumps({"split": "tune", "category": None}))
+    ok = {r: True for r in RULES}
+    for b, v in enumerate(versions):
+        (run / f"batch_{b:03d}.json").write_text(json.dumps({"validator_version": v, "results": [
+            {"file": f"pizza/{i}.jpg", "approved": True, "rules": ok, "reasons": {}, "time_ms": 1, "error": None}
+            for i in range(b * 20, b * 20 + 20)]}))
+    monkeypatch.chdir(tmp_path)
+    return run
+
+
+def test_resume_rejects_mixed_validator_versions(tmp_path, monkeypatch, capsys):
+    from menuqa.harness.run import main
+    run = _resume_setup(tmp_path, monkeypatch, ["a", "b"])
+    assert main(["--split", "tune", "--resume", str(run)]) == 1
+    assert "different validator versions" in capsys.readouterr().err
+    assert not (run / "results.json").exists()
+
+
+def test_failure_records_elapsed_and_handles_bad_json(tmp_path, monkeypatch, capsys):
+    from menuqa.harness import run as runmod
+    run = _resume_setup(tmp_path, monkeypatch, ["a"])
+    (run / "batch_000.json").unlink()
+    (tmp_path / "data" / "tune" / "pizza").mkdir(parents=True)
+    for i in range(20):
+        (tmp_path / "data" / "tune" / "pizza" / f"{i}.jpg").write_bytes(b"x")
+    handler = lambda req: httpx.Response(200, content=b"not json") if req.url.path == "/validate" \
+        else httpx.Response(200)
+    real = httpx.Client
+    monkeypatch.setattr(runmod.httpx, "Client",
+                        lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    assert runmod.main(["--split", "tune", "--resume", str(run)]) == 1
+    assert "resume with" in capsys.readouterr().err
+    assert "duration_s" in json.loads((run / "meta.json").read_text())
+
+
+def test_unknown_category_rejected():
+    from menuqa.harness.run import main
+    with pytest.raises(SystemExit):
+        main(["--category", "nope"])

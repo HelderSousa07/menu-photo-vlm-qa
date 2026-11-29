@@ -12,6 +12,7 @@ from menuqa.harness.batches import chunk, make_zip
 from menuqa.harness.history import compare_runs, previous_run
 from menuqa.harness.metrics import compute_metrics
 from menuqa.harness.report import render_report
+from menuqa.rules import CATEGORIES
 
 VALIDATE_TIMEOUT = 600.0
 WARMUP_TIMEOUT = 300.0
@@ -61,7 +62,7 @@ def load_rows(split: str, category: str | None) -> list[dict]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="menuqa.harness.run")
     ap.add_argument("--split", choices=["test", "tune"], default="test")
-    ap.add_argument("--category")
+    ap.add_argument("--category", choices=list(CATEGORIES))
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--resume", type=Path)
     a = ap.parse_args(argv)
@@ -83,21 +84,31 @@ def main(argv=None) -> int:
         meta_path.write_text(json.dumps(meta), encoding="utf-8")
 
     rows = load_rows(a.split, a.category)
-    start = time.monotonic()
+    start = None
     try:
         with httpx.Client(base_url=a.url) as http:
             if not all((run_dir / f"batch_{i:03d}.json").exists() for i in range(len(chunk(rows)))):
                 http.post("/warmup", timeout=WARMUP_TIMEOUT).raise_for_status()
+            start = time.monotonic()  # warmup is not timed
             results = execute(rows, Path("data") / a.split, run_dir, http)
-    except (httpx.HTTPError, RuntimeError) as e:
+    except (httpx.HTTPError, RuntimeError, ValueError) as e:
+        if start is not None:  # keep the failed invocation's time so resumes report the total
+            meta["duration_s"] = round(meta.get("duration_s", 0) + time.monotonic() - start, 1)
+            meta_path.write_text(json.dumps(meta, indent=1), encoding="utf-8")
         print(f"run stopped: {e}\nresume with: --resume {run_dir.as_posix()}", file=sys.stderr)
+        return 1
+
+    versions = {r["validator_version"] for r in results}
+    if len(versions) > 1:
+        print(f"error: batches come from different validator versions: {sorted(map(str, versions))}; "
+              "start a new run instead of resuming", file=sys.stderr)
         return 1
 
     m = compute_metrics(results)
     timed = [r["time_ms"] for r in results if r["time_ms"] is not None]
     meta.update(
         validator_version=results[0]["validator_version"] if results else None,
-        duration_s=round(meta.get("duration_s", 0) + time.monotonic() - start, 1),  # resumes accumulate
+        duration_s=round(meta.get("duration_s", 0) + (time.monotonic() - start if start else 0), 1),  # resumes accumulate
         seconds_per_image=round(sum(timed) / 1000 / len(timed), 3) if timed else None,
         images=len(results),
     )
