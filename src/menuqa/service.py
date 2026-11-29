@@ -36,6 +36,9 @@ def _read_batch(raw: bytes) -> list[tuple[str, str, bytes]]:
         manifest = [(r["file"], r["item_name"]) for r in rows]
     except (UnicodeDecodeError, KeyError, TypeError):
         raise _bad(f"{MANIFEST} must be UTF-8 with columns file,item_name")
+    for n, (f, item) in enumerate(manifest, 1):
+        if not f or not item:
+            raise _bad(f"{MANIFEST} row {n} has empty file or item_name")
     listed = {f for f, _ in manifest}
     if len(listed) != len(manifest):
         raise _bad(f"{MANIFEST} lists a file more than once")
@@ -45,8 +48,8 @@ def _read_batch(raw: bytes) -> list[tuple[str, str, bytes]]:
         raise _bad(f"image in zip not listed in manifest: {f}")
     batch = []
     for f, item in manifest:
-        data = z.read(f)
         try:
+            data = z.read(f)
             Image.open(io.BytesIO(data)).verify()
         except Exception:
             raise _bad(f"cannot open image: {f}")

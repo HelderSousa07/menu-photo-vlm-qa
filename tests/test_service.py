@@ -107,3 +107,18 @@ def test_vlm_down_returns_503():
 def test_warmup_ok():
     _, tc = setup()
     assert tc.post("/warmup").json() == {"ok": True}
+
+
+def test_tampered_zip_member_is_400_naming_file():
+    _, tc = setup()
+    data = bytearray(make_zip({"a.png": png()}, [("a.png", "A")]))
+    i = data.index(b"\x89PNG") + 20  # flip bytes inside the stored entry -> CRC mismatch
+    data[i] ^= 0xFF
+    r = post(tc, bytes(data))
+    assert r.status_code == 400 and "a.png" in r.json()["detail"]
+
+
+def test_empty_manifest_field_is_400():
+    _, tc = setup()
+    r = post(tc, make_zip({"a.png": png()}, [("a.png", "")]))
+    assert r.status_code == 400 and "row 1" in r.json()["detail"]
