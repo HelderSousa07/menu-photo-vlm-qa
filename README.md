@@ -8,7 +8,9 @@ This case study asks the question a QA has to answer before that ships: **is it 
 
 The model reaches 89.5%. This version does not ship, and the harness shows exactly why.
 
-![demo](docs/demo.gif)
+![live run](docs/live.gif)
+
+*A real regression of the 200 test photos, batch by batch: green is right, red is a bad photo approved (FN), orange a good photo rejected (FP). Photos are blurred here.*
 
 ## The problem: answers that sound right
 
@@ -90,9 +92,7 @@ The HTML report of the final run (metrics, confusion matrices, per dish and per 
 
 While the regression runs, the harness writes `runs/<id>/live.html`. The page refreshes itself every 3 seconds and fills in as batches come back: each photo turns green (right), red (FN: bad photo approved) or orange (FP: good photo rejected), under the running metrics and confusion matrix. `--open` opens it in the browser; at the end it links to the full report.
 
-![live run](docs/live.gif)
-
-The red cells pile up at the end of each dish: that is where the cropped photos (`whole_centered`) sit, so the weak rule is visible before any table. Photos are blurred here; the real page shows them, with the model's reasons on hover. The GIF was rebuilt batch by batch from a third v6 run, which scored the same 89.5%.
+The red cells pile up at the end of each dish: that is where the cropped photos (`whole_centered`) sit, so the weak rule is visible before any table. Photos are blurred in the GIF at the top; the real page shows them, with the model's reasons on hover. That GIF was rebuilt batch by batch from a third v6 run, which scored the same 89.5%.
 
 ### The answer key was wrong too
 
@@ -141,6 +141,8 @@ python -m menuqa.harness.run --resume runs/<id>    # finish an interrupted run
 ```
 
 Each run prints one line per batch and a summary with the matrix and the gate, and writes `runs/<id>/` with every raw batch, `results.json`, `live.html` and `report.html`. Exit code 0 means the gate passed.
+
+![terminal](docs/demo.gif)
 
 **Your own review:** `python -m menuqa.dataset.sheets` writes numbered contact sheets to `data/sheets/`. Record each photo in `labels/review.csv` (`category,raw_file,status`) as `clean`, `hands` or `rejected`. Each dish needs 45 `clean` and 5 `hands`. A `rejected` photo gives its slot to an unused clean one without moving the others.
 

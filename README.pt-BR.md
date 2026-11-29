@@ -8,7 +8,9 @@ Este estudo de caso faz a pergunta que uma QA precisa responder antes disso ir p
 
 O modelo chega a 89,5%. Esta versão não vai para produção, e o harness mostra exatamente por quê.
 
-![demo](docs/demo.gif)
+![execução ao vivo](docs/live.gif)
+
+*Uma regressão real das 200 fotos de teste, lote a lote: verde é acerto, vermelho é foto ruim aprovada (FN), laranja é foto boa rejeitada (FP). Aqui as fotos estão desfocadas.*
 
 ## O problema: respostas que soam certas
 
@@ -90,9 +92,7 @@ O relatório HTML da execução final (métricas e matrizes de confusão, por pr
 
 Enquanto a regressão roda, o harness grava `runs/<id>/live.html`. A página se atualiza sozinha a cada 3 segundos e vai se preenchendo conforme os lotes voltam: cada foto fica verde (acerto), vermelha (FN: foto ruim aprovada) ou laranja (FP: foto boa rejeitada), abaixo das métricas e da matriz de confusão parciais. `--open` abre a página no navegador; no fim, ela aponta para o relatório completo.
 
-![execução ao vivo](docs/live.gif)
-
-As células vermelhas se acumulam no fim de cada prato: é onde ficam as fotos recortadas (`whole_centered`), então a regra fraca aparece antes de qualquer tabela. Aqui as fotos estão desfocadas; a página real mostra as fotos, com os motivos do modelo ao passar o mouse. O GIF foi remontado lote a lote a partir de uma terceira execução da v6, que deu os mesmos 89,5%.
+As células vermelhas se acumulam no fim de cada prato: é onde ficam as fotos recortadas (`whole_centered`), então a regra fraca aparece antes de qualquer tabela. No GIF do topo as fotos estão desfocadas; a página real mostra as fotos, com os motivos do modelo ao passar o mouse. Esse GIF foi remontado lote a lote a partir de uma terceira execução da v6, que deu os mesmos 89,5%.
 
 ### O gabarito também estava errado
 
@@ -141,6 +141,8 @@ python -m menuqa.harness.run --resume runs/<id>    # terminar uma execução int
 ```
 
 Cada execução imprime uma linha por lote e um resumo com a matriz e o gate, e grava `runs/<id>/` com cada lote bruto, `results.json`, `live.html` e `report.html`. O código de saída 0 significa que o gate passou.
+
+![terminal](docs/demo.gif)
 
 **Sua própria revisão:** `python -m menuqa.dataset.sheets` grava folhas de contato numeradas em `data/sheets/`. Registre cada foto em `labels/review.csv` (`category,raw_file,status`) como `clean`, `hands` ou `rejected`. Cada prato precisa de 45 `clean` e 5 `hands`. Uma foto `rejected` cede a posição dela a uma foto limpa não usada, sem mexer nas outras.
 
