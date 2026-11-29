@@ -36,11 +36,47 @@ def test_counts_per_split_and_rule(tmp_path):
 
 
 def test_no_raw_file_reused(tmp_path):
-    # exactly 45 clean + 5 hands per category are needed, so any reuse would raise
     raw, review = make_raw(tmp_path, clean=45)
     test, tune = build(review, raw, tmp_path / "out")
-    files = [r["file"] for r in test + tune]
-    assert len(files) == len(set(files))
+    sources = [r["_source"] for r in test + tune]
+    assert len(sources) == len(set(sources))
+
+
+def test_sources_match_status(tmp_path):
+    raw, review = make_raw(tmp_path)
+    status = {f"{r['category']}/{r['raw_file']}": r["status"] for r in review}
+    test, tune = build(review, raw, tmp_path / "out")
+    for r in test + tune:
+        want = "hands" if r["violated_rule"] == "no_hands" else "clean"
+        assert status[r["_source"]] == want, r
+
+
+def test_missing_raw_file_fails_before_writing(tmp_path):
+    raw, review = make_raw(tmp_path)
+    (raw / "sushi" / "007.jpg").unlink()
+    with pytest.raises(FileNotFoundError, match="sushi/007.jpg"):
+        build(review, raw, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_main_reads_bom_review_and_writes_exact_columns(tmp_path, monkeypatch):
+    import csv
+
+    from menuqa.dataset import build as mod
+    raw, review = make_raw(tmp_path)
+    (tmp_path / "labels").mkdir()
+    with open(tmp_path / "labels/review.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, ["category", "raw_file", "status"])
+        w.writeheader()
+        w.writerows(review)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/raw").rmdir() if (tmp_path / "data/raw").exists() else None
+    raw.rename(tmp_path / "data/raw")
+    mod.main()
+    with open(tmp_path / "labels/test.csv", encoding="utf-8", newline="") as f:
+        assert next(csv.reader(f)) == mod.COLUMNS
+    assert (tmp_path / "labels/tune.csv").exists()
 
 
 def test_matches_name_uses_other_category_name(tmp_path):

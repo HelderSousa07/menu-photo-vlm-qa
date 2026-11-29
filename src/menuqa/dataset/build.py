@@ -19,6 +19,9 @@ def _row(split, cat, n, item, rule, origin):
 
 
 def build(review_rows: list[dict], raw_dir: Path, out_dir: Path, seed: int = 42) -> tuple[list[dict], list[dict]]:
+    for r in review_rows:
+        if not (raw_dir / r["category"] / r["raw_file"]).is_file():
+            raise FileNotFoundError(f"review lists missing raw file: {r['category']}/{r['raw_file']}")
     names, cats = list(CATEGORIES.values()), list(CATEGORIES)
     rows: dict[str, list[dict]] = {s: [] for s in SPLITS}
     for ci, cat in enumerate(cats):
@@ -46,6 +49,7 @@ def build(review_rows: list[dict], raw_dir: Path, out_dir: Path, seed: int = 42)
                 if rule in DEFECTS:
                     img = DEFECTS[rule](img, rng)
                 row = _row(split, cat, n, item, rule or "", origin)
+                row["_source"] = f"{cat}/{src}"  # not a CSV column; lets callers audit raw-file reuse
                 dest = out_dir / split / row["file"]
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 img.save(dest, quality=92)
@@ -54,7 +58,7 @@ def build(review_rows: list[dict], raw_dir: Path, out_dir: Path, seed: int = 42)
 
 
 def main() -> None:
-    with open("labels/review.csv", encoding="utf-8", newline="") as f:
+    with open("labels/review.csv", encoding="utf-8-sig", newline="") as f:
         review = list(csv.DictReader(f))
     test, tune = build(review, Path("data/raw"), Path("data"))
     for name, rows in (("test", test), ("tune", tune)):
