@@ -69,10 +69,8 @@ def test_resume_accumulates_duration(tmp_path, monkeypatch):
     from menuqa.harness.run import main
     (tmp_path / "labels").mkdir()
     (tmp_path / "labels" / "tune.csv").write_text(
-        "file,category,item_name,expected,violated_rule,origin,human_reviewed
-"
-        "pizza/a.jpg,pizza,Pizza,aprovada,,original,true
-", encoding="utf-8")
+        "file,category,item_name,expected,violated_rule,origin,human_reviewed\n"
+        "pizza/a.jpg,pizza,Pizza,aprovada,,original,true\n", encoding="utf-8")
     run = tmp_path / "runs" / "20260101-000001"
     run.mkdir(parents=True)
     (run / "meta.json").write_text(json.dumps({"split": "tune", "category": None, "duration_s": 68.0}))
