@@ -1,0 +1,201 @@
+file,category,item_name,expected,violated_rule,origin,human_reviewed
+pizza/pizza_t_000.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_001.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_002.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_003.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_004.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_005.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_006.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_007.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_008.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_009.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_010.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_011.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_012.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_013.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_014.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_015.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_016.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_017.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_018.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_019.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_t_020.jpg,pizza,Pizza,rejeitada,no_text,gerada,true
+pizza/pizza_t_021.jpg,pizza,Pizza,rejeitada,no_text,gerada,true
+pizza/pizza_t_022.jpg,pizza,Pizza,rejeitada,no_text,gerada,true
+pizza/pizza_t_023.jpg,pizza,Pizza,rejeitada,no_text,gerada,true
+pizza/pizza_t_024.jpg,pizza,Pizza,rejeitada,no_hands,original,true
+pizza/pizza_t_025.jpg,pizza,Pizza,rejeitada,no_hands,original,true
+pizza/pizza_t_026.jpg,pizza,Pizza,rejeitada,no_hands,original,true
+pizza/pizza_t_027.jpg,pizza,Pizza,rejeitada,no_hands,original,true
+pizza/pizza_t_028.jpg,pizza,Hambúrguer,rejeitada,matches_name,original,true
+pizza/pizza_t_029.jpg,pizza,Hambúrguer,rejeitada,matches_name,original,true
+pizza/pizza_t_030.jpg,pizza,Hambúrguer,rejeitada,matches_name,original,true
+pizza/pizza_t_031.jpg,pizza,Hambúrguer,rejeitada,matches_name,original,true
+pizza/pizza_t_032.jpg,pizza,Pizza,rejeitada,real_photo,gerada,true
+pizza/pizza_t_033.jpg,pizza,Pizza,rejeitada,real_photo,gerada,true
+pizza/pizza_t_034.jpg,pizza,Pizza,rejeitada,real_photo,gerada,true
+pizza/pizza_t_035.jpg,pizza,Pizza,rejeitada,real_photo,gerada,true
+pizza/pizza_t_036.jpg,pizza,Pizza,rejeitada,whole_centered,gerada,true
+pizza/pizza_t_037.jpg,pizza,Pizza,rejeitada,whole_centered,gerada,true
+pizza/pizza_t_038.jpg,pizza,Pizza,rejeitada,whole_centered,gerada,true
+pizza/pizza_t_039.jpg,pizza,Pizza,rejeitada,whole_centered,gerada,true
+hamburger/hamburger_t_000.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_001.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_002.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_003.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_004.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_005.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_006.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_007.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_008.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_009.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_010.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_011.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_012.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_013.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_014.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_015.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_016.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_017.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_018.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_019.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_t_020.jpg,hamburger,Hambúrguer,rejeitada,no_text,gerada,true
+hamburger/hamburger_t_021.jpg,hamburger,Hambúrguer,rejeitada,no_text,gerada,true
+hamburger/hamburger_t_022.jpg,hamburger,Hambúrguer,rejeitada,no_text,gerada,true
+hamburger/hamburger_t_023.jpg,hamburger,Hambúrguer,rejeitada,no_text,gerada,true
+hamburger/hamburger_t_024.jpg,hamburger,Hambúrguer,rejeitada,no_hands,original,true
+hamburger/hamburger_t_025.jpg,hamburger,Hambúrguer,rejeitada,no_hands,original,true
+hamburger/hamburger_t_026.jpg,hamburger,Hambúrguer,rejeitada,no_hands,original,true
+hamburger/hamburger_t_027.jpg,hamburger,Hambúrguer,rejeitada,no_hands,original,true
+hamburger/hamburger_t_028.jpg,hamburger,Sushi,rejeitada,matches_name,original,true
+hamburger/hamburger_t_029.jpg,hamburger,Sushi,rejeitada,matches_name,original,true
+hamburger/hamburger_t_030.jpg,hamburger,Sushi,rejeitada,matches_name,original,true
+hamburger/hamburger_t_031.jpg,hamburger,Sushi,rejeitada,matches_name,original,true
+hamburger/hamburger_t_032.jpg,hamburger,Hambúrguer,rejeitada,real_photo,gerada,true
+hamburger/hamburger_t_033.jpg,hamburger,Hambúrguer,rejeitada,real_photo,gerada,true
+hamburger/hamburger_t_034.jpg,hamburger,Hambúrguer,rejeitada,real_photo,gerada,true
+hamburger/hamburger_t_035.jpg,hamburger,Hambúrguer,rejeitada,real_photo,gerada,true
+hamburger/hamburger_t_036.jpg,hamburger,Hambúrguer,rejeitada,whole_centered,gerada,true
+hamburger/hamburger_t_037.jpg,hamburger,Hambúrguer,rejeitada,whole_centered,gerada,true
+hamburger/hamburger_t_038.jpg,hamburger,Hambúrguer,rejeitada,whole_centered,gerada,true
+hamburger/hamburger_t_039.jpg,hamburger,Hambúrguer,rejeitada,whole_centered,gerada,true
+sushi/sushi_t_000.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_001.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_002.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_003.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_004.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_005.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_006.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_007.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_008.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_009.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_010.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_011.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_012.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_013.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_014.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_015.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_016.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_017.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_018.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_019.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_t_020.jpg,sushi,Sushi,rejeitada,no_text,gerada,true
+sushi/sushi_t_021.jpg,sushi,Sushi,rejeitada,no_text,gerada,true
+sushi/sushi_t_022.jpg,sushi,Sushi,rejeitada,no_text,gerada,true
+sushi/sushi_t_023.jpg,sushi,Sushi,rejeitada,no_text,gerada,true
+sushi/sushi_t_024.jpg,sushi,Sushi,rejeitada,no_hands,original,true
+sushi/sushi_t_025.jpg,sushi,Sushi,rejeitada,no_hands,original,true
+sushi/sushi_t_026.jpg,sushi,Sushi,rejeitada,no_hands,original,true
+sushi/sushi_t_027.jpg,sushi,Sushi,rejeitada,no_hands,original,true
+sushi/sushi_t_028.jpg,sushi,Bolo de chocolate,rejeitada,matches_name,original,true
+sushi/sushi_t_029.jpg,sushi,Bolo de chocolate,rejeitada,matches_name,original,true
+sushi/sushi_t_030.jpg,sushi,Bolo de chocolate,rejeitada,matches_name,original,true
+sushi/sushi_t_031.jpg,sushi,Bolo de chocolate,rejeitada,matches_name,original,true
+sushi/sushi_t_032.jpg,sushi,Sushi,rejeitada,real_photo,gerada,true
+sushi/sushi_t_033.jpg,sushi,Sushi,rejeitada,real_photo,gerada,true
+sushi/sushi_t_034.jpg,sushi,Sushi,rejeitada,real_photo,gerada,true
+sushi/sushi_t_035.jpg,sushi,Sushi,rejeitada,real_photo,gerada,true
+sushi/sushi_t_036.jpg,sushi,Sushi,rejeitada,whole_centered,gerada,true
+sushi/sushi_t_037.jpg,sushi,Sushi,rejeitada,whole_centered,gerada,true
+sushi/sushi_t_038.jpg,sushi,Sushi,rejeitada,whole_centered,gerada,true
+sushi/sushi_t_039.jpg,sushi,Sushi,rejeitada,whole_centered,gerada,true
+chocolate_cake/chocolate_cake_t_000.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_001.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_002.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_003.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_004.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_005.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_006.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_007.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_008.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_009.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_010.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_011.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_012.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_013.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_014.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_015.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_016.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_017.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_018.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_019.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_t_020.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_text,gerada,true
+chocolate_cake/chocolate_cake_t_021.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_text,gerada,true
+chocolate_cake/chocolate_cake_t_022.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_text,gerada,true
+chocolate_cake/chocolate_cake_t_023.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_text,gerada,true
+chocolate_cake/chocolate_cake_t_024.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_hands,original,true
+chocolate_cake/chocolate_cake_t_025.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_hands,original,true
+chocolate_cake/chocolate_cake_t_026.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_hands,original,true
+chocolate_cake/chocolate_cake_t_027.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_hands,original,true
+chocolate_cake/chocolate_cake_t_028.jpg,chocolate_cake,Batata frita,rejeitada,matches_name,original,true
+chocolate_cake/chocolate_cake_t_029.jpg,chocolate_cake,Batata frita,rejeitada,matches_name,original,true
+chocolate_cake/chocolate_cake_t_030.jpg,chocolate_cake,Batata frita,rejeitada,matches_name,original,true
+chocolate_cake/chocolate_cake_t_031.jpg,chocolate_cake,Batata frita,rejeitada,matches_name,original,true
+chocolate_cake/chocolate_cake_t_032.jpg,chocolate_cake,Bolo de chocolate,rejeitada,real_photo,gerada,true
+chocolate_cake/chocolate_cake_t_033.jpg,chocolate_cake,Bolo de chocolate,rejeitada,real_photo,gerada,true
+chocolate_cake/chocolate_cake_t_034.jpg,chocolate_cake,Bolo de chocolate,rejeitada,real_photo,gerada,true
+chocolate_cake/chocolate_cake_t_035.jpg,chocolate_cake,Bolo de chocolate,rejeitada,real_photo,gerada,true
+chocolate_cake/chocolate_cake_t_036.jpg,chocolate_cake,Bolo de chocolate,rejeitada,whole_centered,gerada,true
+chocolate_cake/chocolate_cake_t_037.jpg,chocolate_cake,Bolo de chocolate,rejeitada,whole_centered,gerada,true
+chocolate_cake/chocolate_cake_t_038.jpg,chocolate_cake,Bolo de chocolate,rejeitada,whole_centered,gerada,true
+chocolate_cake/chocolate_cake_t_039.jpg,chocolate_cake,Bolo de chocolate,rejeitada,whole_centered,gerada,true
+french_fries/french_fries_t_000.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_001.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_002.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_003.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_004.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_005.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_006.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_007.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_008.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_009.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_010.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_011.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_012.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_013.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_014.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_015.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_016.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_017.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_018.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_019.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_t_020.jpg,french_fries,Batata frita,rejeitada,no_text,gerada,true
+french_fries/french_fries_t_021.jpg,french_fries,Batata frita,rejeitada,no_text,gerada,true
+french_fries/french_fries_t_022.jpg,french_fries,Batata frita,rejeitada,no_text,gerada,true
+french_fries/french_fries_t_023.jpg,french_fries,Batata frita,rejeitada,no_text,gerada,true
+french_fries/french_fries_t_024.jpg,french_fries,Batata frita,rejeitada,no_hands,original,true
+french_fries/french_fries_t_025.jpg,french_fries,Batata frita,rejeitada,no_hands,original,true
+french_fries/french_fries_t_026.jpg,french_fries,Batata frita,rejeitada,no_hands,original,true
+french_fries/french_fries_t_027.jpg,french_fries,Batata frita,rejeitada,no_hands,original,true
+french_fries/french_fries_t_028.jpg,french_fries,Pizza,rejeitada,matches_name,original,true
+french_fries/french_fries_t_029.jpg,french_fries,Pizza,rejeitada,matches_name,original,true
+french_fries/french_fries_t_030.jpg,french_fries,Pizza,rejeitada,matches_name,original,true
+french_fries/french_fries_t_031.jpg,french_fries,Pizza,rejeitada,matches_name,original,true
+french_fries/french_fries_t_032.jpg,french_fries,Batata frita,rejeitada,real_photo,gerada,true
+french_fries/french_fries_t_033.jpg,french_fries,Batata frita,rejeitada,real_photo,gerada,true
+french_fries/french_fries_t_034.jpg,french_fries,Batata frita,rejeitada,real_photo,gerada,true
+french_fries/french_fries_t_035.jpg,french_fries,Batata frita,rejeitada,real_photo,gerada,true
+french_fries/french_fries_t_036.jpg,french_fries,Batata frita,rejeitada,whole_centered,gerada,true
+french_fries/french_fries_t_037.jpg,french_fries,Batata frita,rejeitada,whole_centered,gerada,true
+french_fries/french_fries_t_038.jpg,french_fries,Batata frita,rejeitada,whole_centered,gerada,true
+french_fries/french_fries_t_039.jpg,french_fries,Batata frita,rejeitada,whole_centered,gerada,true

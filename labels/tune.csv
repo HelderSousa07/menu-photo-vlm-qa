@@ -1,0 +1,51 @@
+file,category,item_name,expected,violated_rule,origin,human_reviewed
+pizza/pizza_u_000.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_u_001.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_u_002.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_u_003.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_u_004.jpg,pizza,Pizza,aprovada,,original,true
+pizza/pizza_u_005.jpg,pizza,Pizza,rejeitada,no_text,gerada,true
+pizza/pizza_u_006.jpg,pizza,Pizza,rejeitada,no_hands,original,true
+pizza/pizza_u_007.jpg,pizza,Hambúrguer,rejeitada,matches_name,original,true
+pizza/pizza_u_008.jpg,pizza,Pizza,rejeitada,real_photo,gerada,true
+pizza/pizza_u_009.jpg,pizza,Pizza,rejeitada,whole_centered,gerada,true
+hamburger/hamburger_u_000.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_u_001.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_u_002.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_u_003.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_u_004.jpg,hamburger,Hambúrguer,aprovada,,original,true
+hamburger/hamburger_u_005.jpg,hamburger,Hambúrguer,rejeitada,no_text,gerada,true
+hamburger/hamburger_u_006.jpg,hamburger,Hambúrguer,rejeitada,no_hands,original,true
+hamburger/hamburger_u_007.jpg,hamburger,Sushi,rejeitada,matches_name,original,true
+hamburger/hamburger_u_008.jpg,hamburger,Hambúrguer,rejeitada,real_photo,gerada,true
+hamburger/hamburger_u_009.jpg,hamburger,Hambúrguer,rejeitada,whole_centered,gerada,true
+sushi/sushi_u_000.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_u_001.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_u_002.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_u_003.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_u_004.jpg,sushi,Sushi,aprovada,,original,true
+sushi/sushi_u_005.jpg,sushi,Sushi,rejeitada,no_text,gerada,true
+sushi/sushi_u_006.jpg,sushi,Sushi,rejeitada,no_hands,original,true
+sushi/sushi_u_007.jpg,sushi,Bolo de chocolate,rejeitada,matches_name,original,true
+sushi/sushi_u_008.jpg,sushi,Sushi,rejeitada,real_photo,gerada,true
+sushi/sushi_u_009.jpg,sushi,Sushi,rejeitada,whole_centered,gerada,true
+chocolate_cake/chocolate_cake_u_000.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_u_001.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_u_002.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_u_003.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_u_004.jpg,chocolate_cake,Bolo de chocolate,aprovada,,original,true
+chocolate_cake/chocolate_cake_u_005.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_text,gerada,true
+chocolate_cake/chocolate_cake_u_006.jpg,chocolate_cake,Bolo de chocolate,rejeitada,no_hands,original,true
+chocolate_cake/chocolate_cake_u_007.jpg,chocolate_cake,Batata frita,rejeitada,matches_name,original,true
+chocolate_cake/chocolate_cake_u_008.jpg,chocolate_cake,Bolo de chocolate,rejeitada,real_photo,gerada,true
+chocolate_cake/chocolate_cake_u_009.jpg,chocolate_cake,Bolo de chocolate,rejeitada,whole_centered,gerada,true
+french_fries/french_fries_u_000.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_u_001.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_u_002.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_u_003.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_u_004.jpg,french_fries,Batata frita,aprovada,,original,true
+french_fries/french_fries_u_005.jpg,french_fries,Batata frita,rejeitada,no_text,gerada,true
+french_fries/french_fries_u_006.jpg,french_fries,Batata frita,rejeitada,no_hands,original,true
+french_fries/french_fries_u_007.jpg,french_fries,Pizza,rejeitada,matches_name,original,true
+french_fries/french_fries_u_008.jpg,french_fries,Batata frita,rejeitada,real_photo,gerada,true
+french_fries/french_fries_u_009.jpg,french_fries,Batata frita,rejeitada,whole_centered,gerada,true
