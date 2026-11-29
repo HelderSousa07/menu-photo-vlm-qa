@@ -7,7 +7,7 @@ from menuqa.harness.history import is_correct
 from menuqa.rules import CATEGORIES, RULE_TEXT
 
 _env = Environment(loader=PackageLoader("menuqa.harness", "templates"), autoescape=select_autoescape(["j2", "html"]))
-_env.filters["pct"] = lambda v: f"{v * 100:.1f}%"
+_env.filters["pct"] = lambda v: f"{v * 100:.2f}%"
 _env.filters["pp"] = lambda v: f"{v * 100:+.1f} pp"
 
 

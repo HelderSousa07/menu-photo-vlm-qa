@@ -1,4 +1,4 @@
-from menuqa.harness.metrics import compute_metrics
+from menuqa.harness.metrics import Confusion, compute_metrics
 from menuqa.harness.report import render_report
 from menuqa.harness.run import GATE, gate_exit_code
 from menuqa.rules import RULES
@@ -31,7 +31,7 @@ def render(tmp_path, rows=ROWS, meta=META, comparison=None):
 def test_report_has_matrices_and_misclassified_only(tmp_path):
     html = render(tmp_path)
     assert "Versão Reprovada" in html and "Versão Aprovada" not in html
-    assert "25.0%" in html  # only 1 of 4 is a hit
+    assert "25.00%" in html  # only 1 of 4 is a hit
     for rule in RULES:
         assert f"<code>{rule}</code>" in html
     assert "RAZAO-FP" in html and "Execução parcial: apenas pizza" in html
@@ -54,3 +54,17 @@ def test_gate_exit_codes():
     assert GATE == 0.94
     assert gate_exit_code(0.94) == 0
     assert gate_exit_code(0.9399) == 1
+
+
+def test_verdict_does_not_round_up_to_the_threshold(tmp_path):
+    m = {"overall": Confusion(tn=9399, fp=601), "by_category": {}, "by_rule": {},
+         "right_reason_rate": 0.0, "errors": 0}
+    html = render_report(tmp_path, m, [], META, None, tmp_path / "data").read_text(encoding="utf-8")
+    assert "Versão Reprovada" in html and "93.99%" in html and "94.00%" in html
+
+
+def test_model_reasons_are_escaped(tmp_path):
+    rows = [row("pizza/x.jpg", "aprovada", False, rules={**OK, "no_text": False},
+                reasons={"no_text": "<script>alert(1)</script>"})]
+    html = render(tmp_path, rows)
+    assert "<script>alert(1)" not in html and "&lt;script&gt;alert(1)" in html

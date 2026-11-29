@@ -97,7 +97,7 @@ def main(argv=None) -> int:
     timed = [r["time_ms"] for r in results if r["time_ms"] is not None]
     meta.update(
         validator_version=results[0]["validator_version"] if results else None,
-        duration_s=round(time.monotonic() - start, 1),
+        duration_s=round(meta.get("duration_s", 0) + time.monotonic() - start, 1),  # resumes accumulate
         seconds_per_image=round(sum(timed) / 1000 / len(timed), 3) if timed else None,
         images=len(results),
     )

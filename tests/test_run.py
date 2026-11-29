@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from menuqa.harness.run import execute
+from menuqa.rules import RULES
 
 
 def make_rows(tmp_path, n=45):
@@ -62,3 +63,22 @@ def test_503_stops_and_keeps_saved_batches(tmp_path):
         execute(rows, tmp_path, run, client([], fail_on=2))
     assert (run / "batch_000.json").exists() and not (run / "batch_001.json").exists()
     assert json.loads((run / "batch_000.json").read_text())["validator_version"] == "v"
+
+
+def test_resume_accumulates_duration(tmp_path, monkeypatch):
+    from menuqa.harness.run import main
+    (tmp_path / "labels").mkdir()
+    (tmp_path / "labels" / "tune.csv").write_text(
+        "file,category,item_name,expected,violated_rule,origin,human_reviewed
+"
+        "pizza/a.jpg,pizza,Pizza,aprovada,,original,true
+", encoding="utf-8")
+    run = tmp_path / "runs" / "20260101-000001"
+    run.mkdir(parents=True)
+    (run / "meta.json").write_text(json.dumps({"split": "tune", "category": None, "duration_s": 68.0}))
+    ok = {r: True for r in RULES}
+    (run / "batch_000.json").write_text(json.dumps({"validator_version": "v", "results": [
+        {"file": "pizza/a.jpg", "approved": True, "rules": ok, "reasons": {}, "time_ms": 1, "error": None}]}))
+    monkeypatch.chdir(tmp_path)
+    main(["--split", "tune", "--resume", str(run)])
+    assert json.loads((run / "meta.json").read_text())["duration_s"] >= 68.0
