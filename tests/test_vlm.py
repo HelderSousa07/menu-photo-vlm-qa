@@ -70,8 +70,9 @@ def test_explain_schema_only_has_failed_rules():
 
     out = make(handler).explain(IMG, "Pizza", ["no_text"])
     assert bodies[0]["format"]["required"] == ["no_text"]
+    assert bodies[0]["options"] == {"temperature": 0, "num_predict": 60}
     assert out == {"no_text": "There is a watermark."}
 
 
 def test_version():
-    assert OllamaClient().version == "qwen2.5vl:7b@v2"
+    assert OllamaClient().version == "qwen2.5vl:7b@v6"

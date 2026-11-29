@@ -6,7 +6,7 @@ import httpx
 
 from menuqa.rules import RULES, RULE_TEXT
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v6"
 
 
 class VLMUnavailable(Exception):
@@ -34,12 +34,12 @@ class OllamaClient:
     def version(self) -> str:
         return f"{self.model}@{PROMPT_VERSION}"
 
-    def _chat(self, prompt: str, image: bytes, schema: dict, timeout: float = 120) -> dict:
+    def _chat(self, prompt: str, image: bytes, schema: dict, timeout: float = 120, options: dict | None = None) -> dict:
         body = {
             "model": self.model,
             "stream": False,
             "format": schema,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, **(options or {})},
             "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(image).decode()]}],
         }
         try:
@@ -81,9 +81,9 @@ class OllamaClient:
         prompt = (
             "You are a reviewer of food photos for a delivery app menu.\n"
             f'The menu item is named: "{item_name}".\n'
-            f"This photo violates the rules below. For each, give one short sentence saying why:\n{rules}"
+            f"This photo violates the rules below. For each, give one short sentence (at most 15 words) saying why:\n{rules}"
         )
-        data = self._chat(prompt, image, _schema(failed, "string"))
+        data = self._chat(prompt, image, _schema(failed, "string"), options={"num_predict": 60 * len(failed)})
         return {r: str(data[r]) for r in failed if r in data}
 
     def warmup(self) -> None:
