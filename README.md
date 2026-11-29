@@ -26,7 +26,7 @@ flowchart LR
     H --> R[runs/id/<br/>results.json, report.html]
 ```
 
-- Validador (`src/menuqa/validator.py`, `vlm.py`): uma chamada ao Ollama por imagem, com saída restrita por JSON schema, um booleano por regra. Uma segunda chamada curta, só para as regras reprovadas, gera o motivo (limite de 60 tokens).
+- Validador (`src/menuqa/validator.py`, `vlm.py`): uma chamada ao Ollama por imagem, com saída restrita por JSON schema, um booleano por regra. Uma segunda chamada curta, só para as regras reprovadas, gera o motivo (limite de 60 tokens por regra reprovada).
 - Serviço (`src/menuqa/service.py`): `POST /validate` recebe um zip com até 20 imagens e um `manifest.csv` (colunas `file,item_name`); valida o zip inteiro antes de processar. `POST /warmup` carrega o modelo. Processamento sequencial, pois há uma só GPU.
 - Harness (`src/menuqa/harness/`): envia o conjunto em lotes de 20 e salva cada lote em `runs/<id>/batch_NNN.json`; `--resume` pula lotes já salvos. Calcula métricas geral, por categoria e por regra (precision, recall, F1), a taxa de "reprovada pelo motivo certo", compara com a run anterior, gera `report.html` e devolve exit code 0 (gate atingido) ou 1 (não atingido), pronto para CI.
 
@@ -49,12 +49,12 @@ Modelo: `qwen2.5vl:7b` via Ollama, GPU RTX 2070 Super (8 GB). Conjunto de teste,
 
 | Versão | Acurácia | Precision | Recall | F1 | FP | FN | Motivo certo | s/imagem |
 |---|---|---|---|---|---|---|---|---|
-| v2 (primeiro prompt) | 86,5% | 90,1% | 82,0% | n/d | 9 | 18 | 98,8% | 6,15 (~21 min) |
+| v2 (primeiro prompt) | 86,5% | 90,1% | 82,0% | 85,9% | 9 | 18 | 98,8% | 6,15 (~21 min) |
 | v6 (após ajuste) | 90,0% | 98,8% | 81,0% | 89,0% | 1 | 19 | 100% | 2,45 (~8 min) |
 
 - "Positivo" é reprovar a imagem: FP é uma imagem boa reprovada, FN é uma imagem com defeito aprovada. "Motivo certo" é a fração das reprovações corretas em que a regra apontada é a regra realmente violada.
 - Ajuste: a acurácia no conjunto de ajuste foi de 88% para 90% até a v6. Zero erros do modelo (saída inválida) na v6.
-- O limite de 60 tokens no texto dos motivos reduziu o tempo de ~6 s para ~2,5 s por imagem.
+- O limite de 60 tokens por regra reprovada no texto dos motivos foi a principal alavanca para reduzir o tempo de ~6 s para ~2,5 s por imagem, junto com os ajustes de prompt entre a v2 e a v6.
 - Gate: não atingido (90,0% < 94%). Versão rejeitada.
 
 Por regra (v6):
