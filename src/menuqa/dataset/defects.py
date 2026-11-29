@@ -2,7 +2,7 @@
 import random
 from collections.abc import Callable
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 _TEXTS = ["PROMO -30%", "@restaurante", "R$ 29,90", "OFERTA", "www.menu.com", "COMBO R$ 19,90"]
 _FONTS = ["C:/Windows/Fonts/arialbd.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf"]
@@ -42,13 +42,15 @@ def crop_off_center(img: Image.Image, rng: random.Random) -> Image.Image:
 
 
 def cartoonize(img: Image.Image, rng: random.Random) -> Image.Image:
+    # light smoothing + many colors keeps the dish recognizable; flat regions and bold outlines
+    # make it read as an illustration, not a photo
     img = img.convert("RGB")
-    smooth = img.filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MedianFilter(7))
-    flat = ImageOps.posterize(smooth.quantize(rng.choice([6, 8, 10]), dither=Image.Dither.NONE).convert("RGB"), 3)
-    # edges from the smoothed image so photo texture/noise doesn't turn into speckle
-    edges = smooth.convert("L").filter(ImageFilter.GaussianBlur(1.5)).filter(ImageFilter.FIND_EDGES)
-    edges = edges.point(lambda v: 255 if v > 12 else 0)
-    return Image.composite(Image.new("RGB", img.size, (20, 20, 20)), flat, edges)
+    smooth = img.filter(ImageFilter.MedianFilter(5))
+    flat = smooth.quantize(rng.choice([12, 14, 16]), dither=Image.Dither.NONE).convert("RGB")
+    flat = ImageEnhance.Color(flat).enhance(1.4)
+    edges = smooth.convert("L").filter(ImageFilter.GaussianBlur(2)).filter(ImageFilter.FIND_EDGES)
+    edges = edges.point(lambda v: 255 if v > 10 else 0).filter(ImageFilter.MaxFilter(3))
+    return Image.composite(Image.new("RGB", img.size, (25, 25, 25)), flat, edges)
 
 
 DEFECTS: dict[str, Callable[[Image.Image, random.Random], Image.Image]] = {
