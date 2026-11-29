@@ -5,7 +5,7 @@ RULE_TEXT = {
     "no_hands": "no hands, faces or people visible",
     "matches_name": "the photo shows the dish named by the item name",
     "real_photo": "a real photograph, not an illustration, drawing or stylized image",
-    "whole_centered": "the dish is whole (not cut off by the frame) and reasonably centered",
+    "whole_centered": "the dish is the main subject of the photo and is well framed; a close-up is fine, but the dish must not be cut in half by the frame or be far off-center",
 }
 
 # key = Food-101 label, value = menu item name

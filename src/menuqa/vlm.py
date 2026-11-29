@@ -6,7 +6,7 @@ import httpx
 
 from menuqa.rules import RULES, RULE_TEXT
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 
 class VLMUnavailable(Exception):
