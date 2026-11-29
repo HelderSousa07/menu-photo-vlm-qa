@@ -74,4 +74,4 @@ def test_explain_schema_only_has_failed_rules():
 
 
 def test_version():
-    assert OllamaClient().version == "qwen2.5vl:7b@v1"
+    assert OllamaClient().version == "qwen2.5vl:7b@v2"
