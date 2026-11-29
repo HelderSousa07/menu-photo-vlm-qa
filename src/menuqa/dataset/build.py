@@ -63,7 +63,7 @@ def main() -> None:
     test, tune = build(review, Path("data/raw"), Path("data"))
     for name, rows in (("test", test), ("tune", tune)):
         with open(f"labels/{name}.csv", "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, COLUMNS, lineterminator="\n")
+            w = csv.DictWriter(f, COLUMNS, lineterminator="\n", extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         print(f"{name}: {len(rows)} rows")
