@@ -32,9 +32,15 @@ def build(review_rows: list[dict], raw_dir: Path, out_dir: Path, seed: int = 42)
         short = {k: n - len(pools[k]) for k, n in (("clean", need_clean), ("hands", need_hands)) if len(pools[k]) < n}
         if short:
             raise ValueError(f"{cat}: not enough reviewed images, missing " + ", ".join(f"{n} {k}" for k, n in short.items()))
+        # "rejected" = once clean, later thrown out by the human review. They stay in the shuffle so every
+        # other image keeps its slot (old runs stay comparable); each one's slot goes to an unused clean image.
+        rejected = {r["raw_file"] for r in review_rows if r["category"] == cat and r["status"] == "rejected"}
+        order = sorted(set(pools["clean"]) | rejected)
         rng = random.Random(f"{seed}:{cat}")
-        rng.shuffle(pools["clean"])
+        rng.shuffle(order)
         rng.shuffle(pools["hands"])
+        spare = iter([f for f in order[need_clean:] if f not in rejected])
+        pools["clean"] = [next(spare) if f in rejected else f for f in order[:need_clean]]
         clean, hands = iter(pools["clean"]), iter(pools["hands"])
         other = names[(ci + 1) % len(names)]
         for split, (n_ok, per, _) in SPLITS.items():

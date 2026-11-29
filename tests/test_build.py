@@ -102,3 +102,16 @@ def test_not_enough_images_raises_with_category(tmp_path):
     raw, review = make_raw(tmp_path, clean=40)
     with pytest.raises(ValueError, match=r"pizza.*5"):
         build(review, raw, tmp_path / "out")
+
+
+def test_rejected_image_replaced_without_moving_others(tmp_path):
+    raw, review = make_raw(tmp_path)
+    before, _ = build(review, raw, tmp_path / "a")
+    gone = before[0]["_source"].split("/")[1]
+    for r in review:
+        if r["category"] == before[0]["category"] and r["raw_file"] == gone:
+            r["status"] = "rejected"
+    after, _ = build(review, raw, tmp_path / "b")
+    assert after[0]["_source"] != before[0]["_source"]
+    assert [a["_source"] for a in after[1:]] == [b["_source"] for b in before[1:]]
+    assert gone not in {r["_source"].split("/")[1] for r in after if r["category"] == before[0]["category"]}

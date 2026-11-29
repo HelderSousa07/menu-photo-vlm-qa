@@ -1,11 +1,11 @@
 category,raw_file,status
 chocolate_cake,001.jpg,clean
 chocolate_cake,004.jpg,clean
-chocolate_cake,006.jpg,clean
+chocolate_cake,006.jpg,rejected
 chocolate_cake,007.jpg,clean
 chocolate_cake,008.jpg,clean
 chocolate_cake,009.jpg,clean
-chocolate_cake,010.jpg,clean
+chocolate_cake,010.jpg,rejected
 chocolate_cake,011.jpg,clean
 chocolate_cake,012.jpg,clean
 chocolate_cake,013.jpg,clean
@@ -72,7 +72,7 @@ chocolate_cake,112.jpg,clean
 chocolate_cake,114.jpg,clean
 chocolate_cake,115.jpg,clean
 chocolate_cake,116.jpg,clean
-chocolate_cake,118.jpg,clean
+chocolate_cake,118.jpg,rejected
 chocolate_cake,121.jpg,clean
 chocolate_cake,122.jpg,clean
 chocolate_cake,123.jpg,clean
@@ -194,7 +194,7 @@ french_fries,262.jpg,hands
 french_fries,292.jpg,hands
 french_fries,344.jpg,hands
 hamburger,001.jpg,clean
-hamburger,003.jpg,clean
+hamburger,003.jpg,rejected
 hamburger,006.jpg,hands
 hamburger,007.jpg,clean
 hamburger,008.jpg,clean
@@ -211,7 +211,7 @@ hamburger,028.jpg,clean
 hamburger,029.jpg,clean
 hamburger,030.jpg,clean
 hamburger,034.jpg,clean
-hamburger,035.jpg,clean
+hamburger,035.jpg,rejected
 hamburger,036.jpg,clean
 hamburger,037.jpg,clean
 hamburger,039.jpg,clean
@@ -255,7 +255,7 @@ hamburger,103.jpg,clean
 hamburger,105.jpg,clean
 hamburger,107.jpg,clean
 hamburger,109.jpg,clean
-hamburger,113.jpg,clean
+hamburger,113.jpg,rejected
 hamburger,114.jpg,clean
 hamburger,116.jpg,clean
 hamburger,118.jpg,clean
@@ -264,7 +264,7 @@ hamburger,122.jpg,clean
 hamburger,123.jpg,clean
 hamburger,128.jpg,clean
 hamburger,131.jpg,clean
-hamburger,133.jpg,clean
+hamburger,133.jpg,rejected
 hamburger,138.jpg,clean
 hamburger,140.jpg,clean
 hamburger,141.jpg,clean
@@ -272,7 +272,7 @@ hamburger,142.jpg,clean
 hamburger,143.jpg,clean
 hamburger,145.jpg,clean
 hamburger,147.jpg,clean
-hamburger,148.jpg,clean
+hamburger,148.jpg,rejected
 hamburger,444.jpg,hands
 hamburger,495.jpg,hands
 hamburger,502.jpg,hands
