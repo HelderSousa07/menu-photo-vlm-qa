@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 
 from menuqa.harness.batches import chunk, make_zip
-from menuqa.harness.history import compare_runs, previous_run
+from menuqa.harness.history import compare_runs, is_correct, previous_run
 from menuqa.harness.metrics import compute_metrics
 from menuqa.harness.report import render_report
 from menuqa.rules import CATEGORIES
@@ -27,9 +27,12 @@ def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client)
     """Validate rows in batches of 20, saving each raw response; saved batches are skipped."""
     run_dir.mkdir(parents=True, exist_ok=True)
     out = []
-    for i, batch in enumerate(chunk(rows)):
+    batches = chunk(rows)
+    for i, batch in enumerate(batches):
         path = run_dir / f"batch_{i:03d}.json"
-        if path.exists():
+        t0 = time.monotonic()
+        cached = path.exists()
+        if cached:
             data = json.loads(path.read_text(encoding="utf-8"))
         else:
             resp = http.post(
@@ -50,7 +53,30 @@ def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client)
                         "reasons": res.get("reasons"), "time_ms": res.get("time_ms"),
                         "error": res.get("error"),
                         "validator_version": data.get("validator_version")})
+        hits = sum(map(is_correct, out))
+        took = "saved earlier" if cached else f"{time.monotonic() - t0:5.1f} s"
+        print(f"batch {i + 1:>2}/{len(batches)}  images {len(out):>3}/{len(rows)}  "
+              f"correct so far {hits}/{len(out)} ({hits / len(out):.1%})  {took}", flush=True)
     return out
+
+
+def summary(m: dict, seconds_per_image, gate: float = GATE) -> str:
+    """Terminal summary: image-level confusion matrix, metrics, per-rule recall and the gate verdict."""
+    c = m["overall"]
+    rules = "  ".join(f"{k} {v.recall:.0%}" for k, v in m["by_rule"].items())
+    passed = c.accuracy >= gate
+    return "\n".join([
+        "",
+        "                  predicted rejected   predicted approved",
+        f"expected rejected   {c.tp:>4} (TP)            {c.fn:>4} (FN)",
+        f"expected approved   {c.fp:>4} (FP)            {c.tn:>4} (TN)",
+        "",
+        f"accuracy {c.accuracy:.1%}  precision {c.precision:.1%}  recall {c.recall:.1%}  "
+        f"F1 {c.f1:.1%}  right reason {m['right_reason_rate']:.1%}  errors {m['errors']}  "
+        f"{seconds_per_image} s/image",
+        f"recall per rule: {rules}",
+        f"gate {gate:.0%}: {'PASSED' if passed else 'FAILED'} (exit {0 if passed else 1})",
+    ])
 
 
 def load_rows(split: str, category: str | None) -> list[dict]:
@@ -119,9 +145,8 @@ def main(argv=None) -> int:
     if prev:
         comparison = compare_runs(results, json.loads((prev / "results.json").read_text(encoding="utf-8")))
     report = render_report(run_dir, m, results, meta, comparison, Path("data") / a.split, GATE)
+    print(summary(m, meta["seconds_per_image"]))
     print(f"report: {report}")
-    print(f"{run_dir}: accuracy {m['overall'].accuracy:.3f}, errors {m['errors']}, "
-          f"{meta['seconds_per_image']} s/image")
     return gate_exit_code(m["overall"].accuracy)
 
 

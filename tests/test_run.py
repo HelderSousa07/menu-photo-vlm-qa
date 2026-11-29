@@ -128,3 +128,13 @@ def test_unknown_category_rejected():
     from menuqa.harness.run import main
     with pytest.raises(SystemExit):
         main(["--category", "nope"])
+
+
+def test_summary_shows_matrix_and_gate():
+    from menuqa.harness.metrics import Confusion
+    from menuqa.harness.run import summary
+    m = {"overall": Confusion(tp=80, tn=99, fp=1, fn=20), "by_rule": {"no_text": Confusion(tp=4)},
+         "right_reason_rate": 1.0, "errors": 0}
+    out = summary(m, 2.2)
+    assert "80 (TP)" in out and "20 (FN)" in out and "accuracy 89.5%" in out
+    assert "gate 94%: FAILED (exit 1)" in out and "no_text 100%" in out
