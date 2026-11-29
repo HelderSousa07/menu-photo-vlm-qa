@@ -11,6 +11,9 @@ dependencies = ["fastapi", "uvicorn", "python-multipart", "httpx", "pillow", "ji
 [project.optional-dependencies]
 dev = ["pytest"]
 
+[tool.setuptools.package-data]
+"menuqa.harness" = ["templates/*.j2"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

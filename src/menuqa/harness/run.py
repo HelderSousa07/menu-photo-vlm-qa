@@ -9,10 +9,17 @@ from pathlib import Path
 import httpx
 
 from menuqa.harness.batches import chunk, make_zip
+from menuqa.harness.history import compare_runs, previous_run
 from menuqa.harness.metrics import compute_metrics
+from menuqa.harness.report import render_report
 
 VALIDATE_TIMEOUT = 600.0
 WARMUP_TIMEOUT = 300.0
+GATE = 0.94
+
+
+def gate_exit_code(accuracy: float, threshold: float = GATE) -> int:
+    return 0 if accuracy >= threshold else 1
 
 
 def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client) -> list[dict]:
@@ -79,7 +86,8 @@ def main(argv=None) -> int:
     start = time.monotonic()
     try:
         with httpx.Client(base_url=a.url) as http:
-            http.post("/warmup", timeout=WARMUP_TIMEOUT).raise_for_status()
+            if not all((run_dir / f"batch_{i:03d}.json").exists() for i in range(len(chunk(rows)))):
+                http.post("/warmup", timeout=WARMUP_TIMEOUT).raise_for_status()
             results = execute(rows, Path("data") / a.split, run_dir, http)
     except (httpx.HTTPError, RuntimeError) as e:
         print(f"run stopped: {e}\nresume with: --resume {run_dir.as_posix()}", file=sys.stderr)
@@ -95,9 +103,15 @@ def main(argv=None) -> int:
     )
     (run_dir / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     meta_path.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    prev = previous_run(run_dir.parent, run_dir, a.split, a.category)
+    comparison = None
+    if prev:
+        comparison = compare_runs(results, json.loads((prev / "results.json").read_text(encoding="utf-8")))
+    report = render_report(run_dir, m, results, meta, comparison, Path("data") / a.split, GATE)
+    print(f"report: {report}")
     print(f"{run_dir}: accuracy {m['overall'].accuracy:.3f}, errors {m['errors']}, "
           f"{meta['seconds_per_image']} s/image")
-    return 0
+    return gate_exit_code(m["overall"].accuracy)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de validação</title>
+<style>
+:root { --ink:#1f2933; --muted:#667085; --line:#e4e7ec; --bg:#f7f8fa; --card:#fff; --ok:#12805c; --okbg:#e6f4ee; --bad:#c0362c; --badbg:#fbeae8; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+h1 { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+h2 { font-size:18px; margin:36px 0 12px; }
+.verdict { border-radius:12px; padding:28px 32px; background:var(--okbg); color:var(--ok); }
+.verdict.fail { background:var(--badbg); color:var(--bad); }
+.verdict .big { font-size:40px; font-weight:700; line-height:1.15; }
+.verdict .sub { font-size:17px; margin-top:6px; color:var(--ink); }
+.banner { margin:16px 0 0; padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--muted); background:var(--card); border-radius:6px; }
+.meta { color:var(--muted); margin-top:10px; font-size:13px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-top:20px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+.kpi span { color:var(--muted); font-size:12px; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); font-variant-numeric:tabular-nums; }
+th,td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); }
+th:first-child,td:first-child { text-align:left; }
+th { font-size:12px; color:var(--muted); font-weight:600; background:#fbfbfc; }
+tr:last-child td { border-bottom:0; }
+code { font-size:13px; background:#f0f2f5; padding:1px 5px; border-radius:4px; }
+.small { color:var(--muted); font-size:12px; }
+.matrix { max-width:460px; }
+.matrix td,.matrix th { text-align:center; }
+.up { color:var(--ok); } .down { color:var(--bad); }
+.gallery { display:grid; gap:12px; }
+.card { display:flex; gap:16px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+.card img { width:160px; max-width:160px; height:auto; border-radius:6px; align-self:flex-start; }
+.card p { margin:2px 0; }
+.card ul { margin:4px 0 0; padding-left:18px; }
+.tag { display:inline-block; padding:0 8px; border-radius:10px; font-size:12px; font-weight:600; background:var(--badbg); color:var(--bad); }
+.tag.ok { background:var(--okbg); color:var(--ok); }
+.none { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Validador de fotos de cardápio</h1>
+<div class="verdict {{ '' if passed else 'fail' }}">
+  <div class="big">Versão {{ 'Aprovada' if passed else 'Reprovada' }}</div>
+  <div class="sub">Acurácia {{ m.overall.accuracy|pct }} &middot; mínimo {{ threshold|pct }} &middot; versão <code>{{ meta.validator_version }}</code></div>
+</div>
+{% if partial %}<div class="banner"><b>Execução parcial: apenas {{ partial }}</b> &mdash; o veredito vale só para esta categoria.</div>{% endif %}
+<div class="meta">Partição: {{ meta.split }} &middot; {{ meta.images }} imagens &middot; duração {{ meta.duration_s }} s</div>
+
+<div class="kpis">
+  <div class="kpi"><b>{{ m.overall.accuracy|pct }}</b><span>Acurácia</span></div>
+  <div class="kpi"><b>{{ m.overall.precision|pct }}</b><span>Precisão</span></div>
+  <div class="kpi"><b>{{ m.overall.recall|pct }}</b><span>Recall</span></div>
+  <div class="kpi"><b>{{ m.overall.f1|pct }}</b><span>F1</span></div>
+  <div class="kpi"><b>{{ m.right_reason_rate|pct }}</b><span>Motivo certo</span></div>
+  <div class="kpi"><b>{{ m.errors }}</b><span>Erros</span></div>
+  <div class="kpi"><b>{{ meta.seconds_per_image if meta.seconds_per_image is not none else '-' }} s</b><span>Tempo médio por imagem</span></div>
+</div>
+<p class="small">Positivo = foto rejeitada (regra violada).</p>
+
+<h2>Matriz de confusão</h2>
+<table class="matrix">
+  <tr><th></th><th>Previsto rejeitada</th><th>Previsto aprovada</th></tr>
+  <tr><th>Esperado rejeitada</th><td>{{ m.overall.tp }} (VP)</td><td>{{ m.overall.fn }} (FN)</td></tr>
+  <tr><th>Esperado aprovada</th><td>{{ m.overall.fp }} (FP)</td><td>{{ m.overall.tn }} (VN)</td></tr>
+</table>
+
+<h2>Por categoria</h2>
+<table>
+  <tr><th>Categoria</th><th>Imagens</th><th>Acurácia</th><th>Precisão</th><th>Recall</th><th>F1</th></tr>
+  {% for k, c in m.by_category.items() %}
+  <tr><td>{{ categories.get(k, k) }}</td><td>{{ c.total }}</td><td>{{ c.accuracy|pct }}</td><td>{{ c.precision|pct }}</td><td>{{ c.recall|pct }}</td><td>{{ c.f1|pct }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Por regra</h2>
+<table>
+  <tr><th>Regra</th><th>VP</th><th>FP</th><th>FN</th><th>VN</th><th>Precisão</th><th>Recall</th><th>F1</th></tr>
+  {% for k, c in m.by_rule.items() %}
+  <tr><td><code>{{ k }}</code> <span class="small">{{ rule_text[k] }}</span></td><td>{{ c.tp }}</td><td>{{ c.fp }}</td><td>{{ c.fn }}</td><td>{{ c.tn }}</td><td>{{ c.precision|pct }}</td><td>{{ c.recall|pct }}</td><td>{{ c.f1|pct }}</td></tr>
+  {% endfor %}
+</table>
+
+{% if cmp %}
+{% macro delta(v) %}<span class="{{ 'up' if v > 0 else 'down' if v < 0 else '' }}">{{ v|pp }}</span>{% endmacro %}
+<h2>Comparação com a execução anterior</h2>
+<p>Acurácia: {{ delta(cmp.accuracy_delta) }}</p>
+<table>
+  <tr><th>Item</th><th>Variação de acurácia</th></tr>
+  {% for k, v in cmp.by_category_delta.items() %}<tr><td>{{ categories.get(k, k) }}</td><td>{{ delta(v) }}</td></tr>{% endfor %}
+  {% for k, v in cmp.by_rule_delta.items() %}<tr><td><code>{{ k }}</code></td><td>{{ delta(v) }}</td></tr>{% endfor %}
+</table>
+<p><b>Corrigidas ({{ cmp.fixed|length }}):</b> {% for f in cmp.fixed %}<code>{{ f }}</code> {% else %}<span class="none">nenhuma</span>{% endfor %}</p>
+<p><b>Pioraram ({{ cmp.broken|length }}):</b> {% for f in cmp.broken %}<code>{{ f }}</code> {% else %}<span class="none">nenhuma</span>{% endfor %}</p>
+{% endif %}
+
+{% macro gallery(items) %}
+{% if not items %}<p class="none">Nenhuma.</p>{% endif %}
+<div class="gallery">
+{% for r in items %}
+  <div class="card">
+    <img src="{{ r.thumb }}" alt="{{ r.file }}">
+    <div>
+      <p><b>{{ r.file }}</b></p>
+      <p>{{ categories.get(r.category, r.category) }} &middot; item: {{ r.item_name }}</p>
+      {% if r.error %}<p><span class="tag">erro</span> {{ r.error }}</p>{% endif %}
+      <p>Esperado: <span class="tag {{ 'ok' if r.expected == 'aprovada' }}">{{ r.expected }}</span>
+        {% if not r.error %}Previsto: <span class="tag {{ 'ok' if r.predicted == 'aprovada' }}">{{ r.predicted }}</span>{% endif %}</p>
+      {% if r.violated_rule %}<p>Regra violada (esperada): <code>{{ r.violated_rule }}</code></p>{% endif %}
+      {% if r.failed %}
+      <p>Regras reprovadas pelo modelo:</p>
+      <ul>{% for k in r.failed %}<li><code>{{ k }}</code>{% if r.reasons and r.reasons.get(k) %} &mdash; {{ r.reasons[k] }}{% endif %}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endmacro %}
+
+<h2>Falsos positivos ({{ false_pos|length }})</h2>
+<p class="small">Esperada aprovada, mas o modelo rejeitou.</p>
+{{ gallery(false_pos) }}
+<h2>Falsos negativos ({{ false_neg|length }})</h2>
+<p class="small">Esperada rejeitada, mas o modelo aprovou.</p>
+{{ gallery(false_neg) }}
+<h2>Erros ({{ errors|length }})</h2>
+{{ gallery(errors) }}
+</main>
+</body>
+</html>
