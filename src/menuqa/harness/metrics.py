@@ -1,0 +1,83 @@
+from dataclasses import dataclass
+
+from menuqa.rules import RULES
+
+
+@dataclass
+class Confusion:
+    """Positive = rejected / rule violated."""
+    tp: int = 0
+    tn: int = 0
+    fp: int = 0
+    fn: int = 0
+
+    @property
+    def total(self) -> int:
+        return self.tp + self.tn + self.fp + self.fn
+
+    @property
+    def accuracy(self) -> float:
+        return (self.tp + self.tn) / self.total if self.total else 0.0
+
+    @property
+    def precision(self) -> float:
+        d = self.tp + self.fp
+        return self.tp / d if d else 0.0
+
+    @property
+    def recall(self) -> float:
+        d = self.tp + self.fn
+        return self.tp / d if d else 0.0
+
+    @property
+    def f1(self) -> float:
+        p, r = self.precision, self.recall
+        return 2 * p * r / (p + r) if p + r else 0.0
+
+    def add(self, true: bool, pred: bool) -> None:
+        if true and pred:
+            self.tp += 1
+        elif true:
+            self.fn += 1
+        elif pred:
+            self.fp += 1
+        else:
+            self.tn += 1
+
+
+def confusion(y_true: list[bool], y_pred: list[bool]) -> Confusion:
+    c = Confusion()
+    for t, p in zip(y_true, y_pred, strict=True):
+        c.add(t, p)
+    return c
+
+
+def compute_metrics(rows: list[dict]) -> dict:
+    overall = Confusion()
+    by_cat: dict[str, Confusion] = {}
+    by_rule = {r: Confusion() for r in RULES}
+    rejected_hit = right_reason = errors = 0
+    for row in rows:
+        true = row["expected"] == "rejeitada"
+        failed = row.get("error") is not None
+        pred = (not true) if failed else not row["approved"]
+        overall.add(true, pred)
+        by_cat.setdefault(row["category"], Confusion()).add(true, pred)
+        violated = row["violated_rule"]
+        if failed:
+            errors += 1
+            if violated:
+                by_rule[violated].add(True, False)
+            continue
+        for r in RULES:
+            by_rule[r].add(r == violated, row["rules"][r] is False)
+        if true and pred:
+            rejected_hit += 1
+            right_reason += row["rules"].get(violated) is False
+    return {
+        "overall": overall,
+        "by_category": by_cat,
+        "by_rule": by_rule,
+        "right_reason_rate": right_reason / rejected_hit if rejected_hit else 0.0,
+        "errors": errors,
+    }
