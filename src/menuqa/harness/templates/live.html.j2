@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if not finished %}<meta http-equiv="refresh" content="3">{% endif %}
+<title>{{ 'Regressão concluída' if finished else 'Regressão em andamento' }} · {{ done }}/{{ total }}</title>
+<style>
+:root { --ink:#e6e8eb; --muted:#8b93a1; --line:#2a2f38; --bg:#111318; --card:#181b22; --ok:#3ccf8e; --bad:#ff6b5e; --warn:#ffb547; --run:#6aa8ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:24px 20px 48px; }
+header { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+h1 { font-size:22px; margin:0; display:flex; align-items:center; gap:10px; }
+.dot { width:10px; height:10px; border-radius:50%; background:var(--run); animation:pulse 1.2s infinite; }
+.dot.done { background:{{ 'var(--ok)' if passed else 'var(--bad)' }}; animation:none; }
+@keyframes pulse { 50% { opacity:.25; } }
+.meta { color:var(--muted); font-size:13px; }
+.bar { height:10px; background:var(--line); border-radius:6px; overflow:hidden; margin:16px 0 6px; }
+.bar i { display:block; height:100%; width:{{ (100 * done / total) if total else 0 }}%; background:linear-gradient(90deg,var(--run),#9b7bff); transition:width .4s; }
+.row { display:grid; grid-template-columns:repeat(6,1fr) 1.4fr; gap:10px; margin-top:16px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+.kpi b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+.kpi span { color:var(--muted); font-size:12px; }
+.kpi.gate b { color:{{ 'var(--ok)' if passed else 'var(--bad)' }}; }
+.matrix { display:grid; grid-template-columns:auto 1fr 1fr; gap:4px; font-size:12px; font-variant-numeric:tabular-nums; }
+.matrix div { padding:2px 6px; border-radius:4px; text-align:center; }
+.matrix .h { color:var(--muted); }
+.matrix .tp,.matrix .tn { background:rgba(60,207,142,.15); color:var(--ok); }
+.matrix .fp { background:rgba(255,181,71,.15); color:var(--warn); }
+.matrix .fn { background:rgba(255,107,94,.15); color:var(--bad); }
+h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:22px 0 8px; display:flex; justify-content:space-between; }
+.grid { display:grid; grid-template-columns:repeat(20,1fr); gap:5px; }
+.cell { position:relative; aspect-ratio:1; border-radius:6px; overflow:hidden; border:2px solid var(--line); background:var(--card); }
+.cell img { width:100%; height:100%; object-fit:cover; display:block; }
+.cell.pending img { filter:grayscale(1) brightness(.35); }
+.cell.running { border-color:var(--run); animation:pulse 1.2s infinite; }
+.cell.running img { filter:grayscale(.6) brightness(.6); }
+.cell.hit { border-color:rgba(60,207,142,.7); }
+.cell.fn { border-color:var(--bad); box-shadow:0 0 0 2px rgba(255,107,94,.35); }
+.cell.fp { border-color:var(--warn); box-shadow:0 0 0 2px rgba(255,181,71,.35); }
+.cell.err { border-color:#c084fc; }
+.cell b { position:absolute; left:3px; bottom:3px; font-size:10px; padding:0 4px; border-radius:3px; background:rgba(0,0,0,.75); }
+.cell.fn b { color:var(--bad); } .cell.fp b { color:var(--warn); } .cell.err b { color:#c084fc; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-top:14px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; border:2px solid; }
+a { color:var(--run); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span class="dot {{ 'done' if finished }}"></span>{{ 'Regressão concluída' if finished else 'Regressão em andamento' }}</h1>
+  <div class="meta">conjunto {{ split }}{% if category %} · {{ categories.get(category, category) }}{% endif %} · {{ version or 'versão a confirmar' }}
+    · lotes de 20 · {% if finished %}<a href="report.html">abrir relatório completo</a>{% elif eta %}faltam ~{{ eta }}{% endif %}</div>
+</header>
+<div class="bar"><i></i></div>
+<div class="meta">{{ done }} de {{ total }} imagens · lote {{ batch }} de {{ batches }}{% if sec_per_image %} · {{ '%.2f' % sec_per_image }} s por imagem{% endif %}</div>
+
+<div class="row">
+  <div class="kpi gate"><b>{{ m.accuracy|pct }}</b><span>acurácia · gate {{ '%.0f' % (threshold * 100) }}%</span></div>
+  <div class="kpi"><b>{{ m.precision|pct }}</b><span>precisão</span></div>
+  <div class="kpi"><b>{{ m.recall|pct }}</b><span>recall</span></div>
+  <div class="kpi"><b>{{ m.f1|pct }}</b><span>F1</span></div>
+  <div class="kpi"><b>{{ hits }}/{{ done }}</b><span>acertos</span></div>
+  <div class="kpi"><b>{{ errors }}</b><span>erros do modelo</span></div>
+  <div class="kpi">
+    <div class="matrix">
+      <div></div><div class="h">prev. rejeitada</div><div class="h">prev. aprovada</div>
+      <div class="h">esp. rejeitada</div><div class="tp">{{ m.tp }} VP</div><div class="fn">{{ m.fn }} FN</div>
+      <div class="h">esp. aprovada</div><div class="fp">{{ m.fp }} FP</div><div class="tn">{{ m.tn }} VN</div>
+    </div>
+  </div>
+</div>
+
+{% for cat, cells in groups %}
+<h2><span>{{ categories.get(cat, cat) }}</span><span>{{ cells|selectattr('state', 'in', ['hit','fn','fp','err'])|list|length }}/{{ cells|length }}</span></h2>
+<div class="grid">
+{% for c in cells %}
+  <div class="cell {{ c.state }}" title="{{ c.title }}"><img src="{{ c.thumb }}" alt="{{ c.file }}" loading="lazy">{% if c.label %}<b>{{ c.label }}</b>{% endif %}</div>
+{% endfor %}
+</div>
+{% endfor %}
+
+<div class="legend">
+  <span><i style="border-color:var(--line)"></i>na fila</span>
+  <span><i style="border-color:var(--run)"></i>no modelo agora</span>
+  <span><i style="border-color:var(--ok)"></i>acerto</span>
+  <span><i style="border-color:var(--bad)"></i>FN: defeito aprovado</span>
+  <span><i style="border-color:var(--warn)"></i>FP: foto boa rejeitada</span>
+  <span><i style="border-color:#c084fc"></i>erro</span>
+</div>
+</main>
+</body>
+</html>

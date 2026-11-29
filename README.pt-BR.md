@@ -80,11 +80,19 @@ flowchart LR
 - **A precisão é alta, o recall não.** O modelo quase nunca rejeita uma foto boa (1 em 100), mas 1 em cada 5 fotos ruins chega ao cardápio.
 - **Enquadramento é a regra fraca.** `whole_centered` tem recall de 25%: 15 dos 20 erros são recortes que o modelo aprovou. Os outros 5 são fotos com mãos. Duas redações mais concretas da regra foram piores no conjunto de ajuste: um modelo de 7B não julga enquadramento de forma confiável só pelo prompt.
 - **"Motivo certo" é 100%.** Quando o modelo rejeita uma foto ruim, ele sempre aponta a regra que foi quebrada de verdade. Outras regras podem reprovar junto, como na pizza acima, e é por isso que a tabela por regra mostra 28 alarmes falsos de enquadramento.
-- **As execuções não se repetem perfeitamente.** Entre as duas execuções da v6, uma foto com mão que não mudou passou de rejeitada para aprovada. A temperatura é 0, mas a inferência na GPU não é totalmente determinística, então ±0,5 ponto entre execuções é ruído.
+- **As execuções não se repetem perfeitamente.** Entre as duas execuções da v6, uma foto com mão que não mudou passou de rejeitada para aprovada. A temperatura é 0, mas a inferência na GPU não é totalmente determinística, então ±0,5 ponto entre execuções é ruído. Uma terceira execução deu 89,5% de novo.
 
 O relatório HTML da execução final (métricas e matrizes de confusão, por prato e por regra; as miniaturas das fotos com erro ficaram de fora aqui):
 
 ![relatório](docs/report.png)
+
+### Acompanhando uma execução
+
+Enquanto a regressão roda, o harness grava `runs/<id>/live.html`. A página se atualiza sozinha a cada 3 segundos e vai se preenchendo conforme os lotes voltam: cada foto fica verde (acerto), vermelha (FN: foto ruim aprovada) ou laranja (FP: foto boa rejeitada), abaixo das métricas e da matriz de confusão parciais. `--open` abre a página no navegador; no fim, ela aponta para o relatório completo.
+
+![execução ao vivo](docs/live.gif)
+
+As células vermelhas se acumulam no fim de cada prato: é onde ficam as fotos recortadas (`whole_centered`), então a regra fraca aparece antes de qualquer tabela. Aqui as fotos estão desfocadas; a página real mostra as fotos, com os motivos do modelo ao passar o mouse. O GIF foi remontado lote a lote a partir de uma terceira execução da v6, que deu os mesmos 89,5%.
 
 ### O gabarito também estava errado
 
@@ -126,12 +134,13 @@ uvicorn menuqa.service:app --port 8000  # o serviço, em outro terminal
 
 ```bash
 python -m menuqa.harness.run                       # conjunto de teste completo, ~8 min
+python -m menuqa.harness.run --open                # o mesmo, abrindo a página ao vivo
 python -m menuqa.harness.run --category pizza      # um prato, ~1,5 min
 python -m menuqa.harness.run --split tune          # conjunto de ajuste
 python -m menuqa.harness.run --resume runs/<id>    # terminar uma execução interrompida
 ```
 
-Cada execução imprime uma linha por lote e um resumo com a matriz e o gate, e grava `runs/<id>/` com cada lote bruto, `results.json` e `report.html`. O código de saída 0 significa que o gate passou.
+Cada execução imprime uma linha por lote e um resumo com a matriz e o gate, e grava `runs/<id>/` com cada lote bruto, `results.json`, `live.html` e `report.html`. O código de saída 0 significa que o gate passou.
 
 **Sua própria revisão:** `python -m menuqa.dataset.sheets` grava folhas de contato numeradas em `data/sheets/`. Registre cada foto em `labels/review.csv` (`category,raw_file,status`) como `clean`, `hands` ou `rejected`. Cada prato precisa de 45 `clean` e 5 `hands`. Uma foto `rejected` cede a posição dela a uma foto limpa não usada, sem mexer nas outras.
 
@@ -164,7 +173,7 @@ Cada execução é comparada com a anterior do mesmo conjunto: variação de acu
 ```
 src/menuqa/                  regras, cliente do Ollama, validador, serviço HTTP
 src/menuqa/dataset/          download do Food-101, folhas de contato, geradores de defeito, montagem dos conjuntos
-src/menuqa/harness/          lotes, métricas, histórico de execuções, relatório HTML, CLI
+src/menuqa/harness/          lotes, métricas, histórico de execuções, página ao vivo, relatório HTML, CLI
 labels/                      review.csv (revisão humana), test.csv, tune.csv
 docs/superpowers/            spec de design e plano de implementação
 tests/                       pytest (sem rede, sem GPU; o modelo e o serviço são simulados)

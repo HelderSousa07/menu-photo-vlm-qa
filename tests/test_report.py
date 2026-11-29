@@ -68,3 +68,15 @@ def test_model_reasons_are_escaped(tmp_path):
                 reasons={"no_text": "<script>alert(1)</script>"})]
     html = render(tmp_path, rows)
     assert "<script>alert(1)" not in html and "&lt;script&gt;alert(1)" in html
+
+
+def test_live_page_shows_progress_and_states(tmp_path):
+    from menuqa.harness.report import render_live
+    rows = [dict(r, category="pizza") for r in ROWS] + [row("pizza/next.jpg", "aprovada", True), row("pizza/later.jpg", "aprovada", True)]
+    html = render_live(tmp_path, rows, ROWS, [rows[4]], tmp_path / "data", {"split": "test"}).read_text(encoding="utf-8")
+    assert 'http-equiv="refresh"' in html and "4 de 6 imagens" in html
+    for state in ("hit", "fp", "fn", "err", "running", "pending"):
+        assert f'class="cell {state}"' in html
+    assert "RAZAO-FP" in html
+    done = render_live(tmp_path, rows, ROWS, [], tmp_path / "data", {"split": "test"}, finished=True).read_text(encoding="utf-8")
+    assert 'http-equiv="refresh"' not in done and 'href="report.html"' in done

@@ -80,11 +80,19 @@ flowchart LR
 - **Precision is high, recall is not.** It almost never rejects a good photo (1 in 100), but 1 in 5 bad photos reaches the menu.
 - **Framing is the weak rule.** `whole_centered` has 25% recall: 15 of the 20 misses are crops the model approved. The other 5 are photos with hands. Two more concrete wordings of the rule did worse on the tune set: a 7B model does not judge framing reliably from the prompt alone.
 - **"Right reason" is 100%.** When the model rejects a bad photo, it always flags the rule that was really broken. Extra rules can fail along with it, as in the pizza above, which is why the per-rule table shows 28 framing false alarms.
-- **Runs are not perfectly repeatable.** Between the two v6 runs, one unchanged photo with a hand went from rejected to approved. Temperature is 0, but GPU inference is not fully deterministic, so ±0.5 point between runs is noise.
+- **Runs are not perfectly repeatable.** Between the two v6 runs, one unchanged photo with a hand went from rejected to approved. Temperature is 0, but GPU inference is not fully deterministic, so ±0.5 point between runs is noise. A third run scored 89.5% again.
 
 The HTML report of the final run (metrics, confusion matrices, per dish and per rule; the photo thumbnails of the misses are left out here):
 
 ![report](docs/report.png)
+
+### Watching a run
+
+While the regression runs, the harness writes `runs/<id>/live.html`. The page refreshes itself every 3 seconds and fills in as batches come back: each photo turns green (right), red (FN: bad photo approved) or orange (FP: good photo rejected), under the running metrics and confusion matrix. `--open` opens it in the browser; at the end it links to the full report.
+
+![live run](docs/live.gif)
+
+The red cells pile up at the end of each dish: that is where the cropped photos (`whole_centered`) sit, so the weak rule is visible before any table. Photos are blurred here; the real page shows them, with the model's reasons on hover. The GIF was rebuilt batch by batch from a third v6 run, which scored the same 89.5%.
 
 ### The answer key was wrong too
 
@@ -126,12 +134,13 @@ uvicorn menuqa.service:app --port 8000  # the service, in another terminal
 
 ```bash
 python -m menuqa.harness.run                       # full test set, ~8 min
+python -m menuqa.harness.run --open                # same, and opens the live page
 python -m menuqa.harness.run --category pizza      # one dish, ~1.5 min
 python -m menuqa.harness.run --split tune          # tune set
 python -m menuqa.harness.run --resume runs/<id>    # finish an interrupted run
 ```
 
-Each run prints one line per batch and a summary with the matrix and the gate, and writes `runs/<id>/` with every raw batch, `results.json` and `report.html`. Exit code 0 means the gate passed.
+Each run prints one line per batch and a summary with the matrix and the gate, and writes `runs/<id>/` with every raw batch, `results.json`, `live.html` and `report.html`. Exit code 0 means the gate passed.
 
 **Your own review:** `python -m menuqa.dataset.sheets` writes numbered contact sheets to `data/sheets/`. Record each photo in `labels/review.csv` (`category,raw_file,status`) as `clean`, `hands` or `rejected`. Each dish needs 45 `clean` and 5 `hands`. A `rejected` photo gives its slot to an unused clean one without moving the others.
 
@@ -164,7 +173,7 @@ Each run is compared with the previous run of the same split: accuracy deltas pe
 ```
 src/menuqa/                  rules, Ollama client, validator, HTTP service
 src/menuqa/dataset/          Food-101 download, contact sheets, defect generators, set builder
-src/menuqa/harness/          batches, metrics, run history, HTML report, CLI
+src/menuqa/harness/          batches, metrics, run history, live page, HTML report, CLI
 labels/                      review.csv (human review), test.csv, tune.csv
 docs/superpowers/            design spec and implementation plan
 tests/                       pytest (no network, no GPU; the model and the service are faked)

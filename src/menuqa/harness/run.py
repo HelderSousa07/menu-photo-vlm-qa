@@ -3,6 +3,7 @@ import csv
 import json
 import sys
 import time
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import httpx
 from menuqa.harness.batches import chunk, make_zip
 from menuqa.harness.history import compare_runs, is_correct, previous_run
 from menuqa.harness.metrics import compute_metrics
-from menuqa.harness.report import render_report
+from menuqa.harness.report import render_live, render_report
 from menuqa.rules import CATEGORIES
 
 VALIDATE_TIMEOUT = 600.0
@@ -23,8 +24,10 @@ def gate_exit_code(accuracy: float, threshold: float = GATE) -> int:
     return 0 if accuracy >= threshold else 1
 
 
-def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client) -> list[dict]:
-    """Validate rows in batches of 20, saving each raw response; saved batches are skipped."""
+def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client, meta: dict | None = None) -> list[dict]:
+    """Validate rows in batches of 20, saving each raw response; saved batches are skipped.
+
+    live.html is refreshed before each batch goes to the model, so a browser can follow the run."""
     run_dir.mkdir(parents=True, exist_ok=True)
     out = []
     batches = chunk(rows)
@@ -35,6 +38,7 @@ def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client)
         if cached:
             data = json.loads(path.read_text(encoding="utf-8"))
         else:
+            render_live(run_dir, rows, out, batch, data_dir, meta or {})
             resp = http.post(
                 "/validate",
                 files={"batch": ("batch.zip", make_zip(batch, data_dir), "application/zip")},
@@ -91,6 +95,7 @@ def main(argv=None) -> int:
     ap.add_argument("--category", choices=list(CATEGORIES))
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--resume", type=Path)
+    ap.add_argument("--open", action="store_true", help="open the live page in the browser")
     a = ap.parse_args(argv)
 
     run_dir = a.resume or Path("runs") / datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -110,13 +115,18 @@ def main(argv=None) -> int:
         meta_path.write_text(json.dumps(meta), encoding="utf-8")
 
     rows = load_rows(a.split, a.category)
+    data_dir = Path("data") / a.split
+    live = render_live(run_dir, rows, [], [], data_dir, meta)
+    print(f"live: {live}", flush=True)
+    if a.open:
+        webbrowser.open(live.resolve().as_uri())
     start = None
     try:
         with httpx.Client(base_url=a.url) as http:
             if not all((run_dir / f"batch_{i:03d}.json").exists() for i in range(len(chunk(rows)))):
                 http.post("/warmup", timeout=WARMUP_TIMEOUT).raise_for_status()
             start = time.monotonic()  # warmup is not timed
-            results = execute(rows, Path("data") / a.split, run_dir, http)
+            results = execute(rows, data_dir, run_dir, http, meta)
     except (httpx.HTTPError, RuntimeError, ValueError) as e:
         if start is not None:  # keep the failed invocation's time so resumes report the total
             meta["duration_s"] = round(meta.get("duration_s", 0) + time.monotonic() - start, 1)
@@ -144,7 +154,8 @@ def main(argv=None) -> int:
     comparison = None
     if prev:
         comparison = compare_runs(results, json.loads((prev / "results.json").read_text(encoding="utf-8")))
-    report = render_report(run_dir, m, results, meta, comparison, Path("data") / a.split, GATE)
+    report = render_report(run_dir, m, results, meta, comparison, data_dir, GATE)
+    render_live(run_dir, rows, results, [], data_dir, meta, finished=True, threshold=GATE)
     print(summary(m, meta["seconds_per_image"]))
     print(f"report: {report}")
     return gate_exit_code(m["overall"].accuracy)
