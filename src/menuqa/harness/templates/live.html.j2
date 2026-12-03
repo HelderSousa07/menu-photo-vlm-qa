@@ -22,7 +22,8 @@ h1 { font-size:22px; margin:0; display:flex; align-items:center; gap:10px; }
 .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
 .kpi b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
 .kpi span { color:var(--muted); font-size:12px; }
-.kpi.gate b { color:{{ 'var(--ok)' if passed else 'var(--bad)' }}; }
+.kpi.ok b { color:var(--ok); }
+.kpi.bad b { color:var(--bad); }
 .matrix { display:grid; grid-template-columns:auto 1fr 1fr; gap:4px; font-size:12px; font-variant-numeric:tabular-nums; }
 .matrix div { padding:2px 6px; border-radius:4px; text-align:center; }
 .matrix .h { color:var(--muted); }
@@ -58,9 +59,9 @@ a { color:var(--run); }
 <div class="meta">{{ done }} de {{ total }} imagens · lote {{ batch }} de {{ batches }}{% if sec_per_image %} · {{ '%.2f' % sec_per_image }} s por imagem{% endif %}</div>
 
 <div class="row">
-  <div class="kpi gate"><b>{{ m.accuracy|pct }}</b><span>acurácia · gate {{ '%.0f' % (threshold * 100) }}%</span></div>
+  <div class="kpi {{ ('ok' if m.accuracy >= threshold else 'bad') if done }}"><b>{{ m.accuracy|pct }}</b><span>acurácia · gate {{ '%.0f' % (threshold * 100) }}%</span></div>
   <div class="kpi"><b>{{ m.precision|pct }}</b><span>precisão</span></div>
-  <div class="kpi"><b>{{ m.recall|pct }}</b><span>recall · gate {{ '%.0f' % (recall_gate * 100) }}%</span></div>
+  <div class="kpi {{ ('ok' if m.recall >= recall_gate else 'bad') if done and m.tp + m.fn }}"><b>{{ m.recall|pct }}</b><span>recall · gate {{ '%.0f' % (recall_gate * 100) }}%</span></div>
   <div class="kpi"><b>{{ m.f1|pct }}</b><span>F1</span></div>
   <div class="kpi"><b>{{ hits }}/{{ done }}</b><span>acertos</span></div>
   <div class="kpi"><b>{{ errors }}</b><span>erros do modelo</span></div>
