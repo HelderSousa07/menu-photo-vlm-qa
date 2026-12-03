@@ -35,3 +35,10 @@ def test_per_rule_and_right_reason():
     assert m["right_reason_rate"] == 0.5
     assert m["by_rule"]["no_text"].tp == 1 and m["by_rule"]["no_text"].fn == 1
     assert m["by_rule"]["real_photo"].fp == 1
+
+
+def test_accuracy_ci_wilson():
+    c = confusion([True] * 200, [True] * 179 + [False] * 21)  # 89.5% of 200, the final run
+    lo, hi = c.accuracy_ci
+    assert round(lo, 3) == 0.845 and round(hi, 3) == 0.930
+    assert confusion([], []).accuracy_ci == (0.0, 0.0)

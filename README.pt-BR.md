@@ -78,7 +78,7 @@ flowchart LR
 | v6 (após ajuste) | 90,0% | 98,8% | 81,0% | 89,0% | 1 | 19 | 100% | 2,45 (~8 min) |
 | v6, gabarito revisado | **89,5%** | 98,8% | 80,0% | 88,4% | 1 | 20 | 100% | 2,24 (~7,5 min) |
 
-- **Gate: reprovado** (89,5% < 94%). Esta versão não vai para produção.
+- **Gate: reprovado** (89,5% < 94%). Esta versão não vai para produção. Com 200 fotos, o intervalo de confiança de 95% vai de 84,5% a 93,0%: até o limite de cima fica abaixo do gate, então a reprovação não é ruído.
 - **A precisão é alta, o recall não.** O modelo quase nunca rejeita uma foto boa (1 em 100), mas 1 em cada 5 fotos ruins chega ao cardápio.
 - **Enquadramento é a regra fraca.** `whole_centered` tem recall de 25%: 15 dos 20 erros são recortes que o modelo aprovou. Os outros 5 são fotos com mãos. Duas redações mais concretas da regra foram piores no conjunto de ajuste: um modelo de 7B não julga enquadramento de forma confiável só pelo prompt.
 - **"Motivo certo" é 100%.** Quando o modelo rejeita uma foto ruim, ele sempre aponta a regra que foi quebrada de verdade. Outras regras podem reprovar junto, como na pizza acima, e é por isso que a tabela por regra mostra 28 alarmes falsos de enquadramento.
@@ -150,7 +150,7 @@ Cada execução imprime uma linha por lote e um resumo com a matriz e o gate, e 
 
 | Métrica | O que mede |
 |---|---|
-| Acurácia | Fotos com o veredito certo (aprovada ou rejeitada). O gate: pelo menos 94% |
+| Acurácia | Fotos com o veredito certo (aprovada ou rejeitada). O gate: pelo menos 94%. Vem com o intervalo de confiança de 95% (Wilson), porque 200 fotos são uma amostra |
 | Precisão | Das fotos rejeitadas, quantas tinham defeito de verdade |
 | Recall | Das fotos com defeito, quantas foram rejeitadas |
 | F1 | Equilíbrio entre precisão e recall |

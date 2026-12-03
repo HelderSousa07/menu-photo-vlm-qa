@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass
 
 from menuqa.rules import RULES
@@ -18,6 +19,17 @@ class Confusion:
     @property
     def accuracy(self) -> float:
         return (self.tp + self.tn) / self.total if self.total else 0.0
+
+    @property
+    def accuracy_ci(self) -> tuple[float, float]:
+        """95% Wilson interval for accuracy: how far the score could move with another sample of this size."""
+        n = self.total
+        if not n:
+            return (0.0, 0.0)
+        z, p = 1.96, self.accuracy
+        mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+        half = z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+        return (max(0.0, mid - half), min(1.0, mid + half))
 
     @property
     def precision(self) -> float:

@@ -78,7 +78,7 @@ flowchart LR
 | v6 (after tuning) | 90.0% | 98.8% | 81.0% | 89.0% | 1 | 19 | 100% | 2.45 (~8 min) |
 | v6, reviewed answer key | **89.5%** | 98.8% | 80.0% | 88.4% | 1 | 20 | 100% | 2.24 (~7.5 min) |
 
-- **Gate: failed** (89.5% < 94%). This version does not ship.
+- **Gate: failed** (89.5% < 94%). This version does not ship. With 200 photos the 95% confidence interval is 84.5% to 93.0%: even its upper end is below the gate, so the failure is not noise.
 - **Precision is high, recall is not.** It almost never rejects a good photo (1 in 100), but 1 in 5 bad photos reaches the menu.
 - **Framing is the weak rule.** `whole_centered` has 25% recall: 15 of the 20 misses are crops the model approved. The other 5 are photos with hands. Two more concrete wordings of the rule did worse on the tune set: a 7B model does not judge framing reliably from the prompt alone.
 - **"Right reason" is 100%.** When the model rejects a bad photo, it always flags the rule that was really broken. Extra rules can fail along with it, as in the pizza above, which is why the per-rule table shows 28 framing false alarms.
@@ -150,7 +150,7 @@ Each run prints one line per batch and a summary with the matrix and the gate, a
 
 | Metric | What it measures |
 |---|---|
-| Accuracy | Photos with the right verdict (approved/rejected). The gate: at least 94% |
+| Accuracy | Photos with the right verdict (approved/rejected). The gate: at least 94%. Shown with its 95% confidence interval (Wilson), because 200 photos is a sample |
 | Precision | Of the photos rejected, how many really had a defect |
 | Recall | Of the photos with a defect, how many were rejected |
 | F1 | Balance between precision and recall |

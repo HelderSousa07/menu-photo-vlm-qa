@@ -75,7 +75,7 @@ def summary(m: dict, seconds_per_image, gate: float = GATE) -> str:
         f"expected rejected   {c.tp:>4} (TP)            {c.fn:>4} (FN)",
         f"expected approved   {c.fp:>4} (FP)            {c.tn:>4} (TN)",
         "",
-        f"accuracy {c.accuracy:.1%}  precision {c.precision:.1%}  recall {c.recall:.1%}  "
+        f"accuracy {c.accuracy:.1%} (95% CI {c.accuracy_ci[0]:.1%}-{c.accuracy_ci[1]:.1%})  precision {c.precision:.1%}  recall {c.recall:.1%}  "
         f"F1 {c.f1:.1%}  right reason {m['right_reason_rate']:.1%}  errors {m['errors']}  "
         f"{seconds_per_image} s/image",
         f"recall per rule: {rules}",
