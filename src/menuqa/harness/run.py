@@ -11,17 +11,17 @@ import httpx
 
 from menuqa.harness.batches import chunk, make_zip
 from menuqa.harness.history import compare_runs, is_correct, previous_run
-from menuqa.harness.metrics import compute_metrics
+from menuqa.harness.metrics import GATE_ACCURACY, GATE_RECALL, Confusion, compute_metrics, passes_gate
 from menuqa.harness.report import render_live, render_report
 from menuqa.rules import CATEGORIES
 
 VALIDATE_TIMEOUT = 600.0
 WARMUP_TIMEOUT = 300.0
-GATE = 0.94
+GATE = GATE_ACCURACY
 
 
-def gate_exit_code(accuracy: float, threshold: float = GATE) -> int:
-    return 0 if accuracy >= threshold else 1
+def gate_exit_code(c: Confusion) -> int:
+    return 0 if passes_gate(c) else 1
 
 
 def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client, meta: dict | None = None) -> list[dict]:
@@ -64,11 +64,11 @@ def execute(rows: list[dict], data_dir: Path, run_dir: Path, http: httpx.Client,
     return out
 
 
-def summary(m: dict, seconds_per_image, gate: float = GATE) -> str:
+def summary(m: dict, seconds_per_image) -> str:
     """Terminal summary: image-level confusion matrix, metrics, per-rule recall and the gate verdict."""
     c = m["overall"]
     rules = "  ".join(f"{k} {v.recall:.0%}" for k, v in m["by_rule"].items())
-    passed = c.accuracy >= gate
+    passed = passes_gate(c)
     return "\n".join([
         "",
         "                  predicted rejected   predicted approved",
@@ -79,7 +79,7 @@ def summary(m: dict, seconds_per_image, gate: float = GATE) -> str:
         f"F1 {c.f1:.1%}  right reason {m['right_reason_rate']:.1%}  errors {m['errors']}  "
         f"{seconds_per_image} s/image",
         f"recall per rule: {rules}",
-        f"gate {gate:.0%}: {'PASSED' if passed else 'FAILED'} (exit {0 if passed else 1})",
+        f"gate accuracy {GATE_ACCURACY:.0%} + recall {GATE_RECALL:.0%}: {'PASSED' if passed else 'FAILED'} (exit {0 if passed else 1})",
     ])
 
 
@@ -158,7 +158,7 @@ def main(argv=None) -> int:
     render_live(run_dir, rows, results, [], data_dir, meta, finished=True, threshold=GATE)
     print(summary(m, meta["seconds_per_image"]))
     print(f"report: {report}")
-    return gate_exit_code(m["overall"].accuracy)
+    return gate_exit_code(m["overall"])
 
 
 if __name__ == "__main__":

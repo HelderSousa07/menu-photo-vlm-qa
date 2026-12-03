@@ -60,7 +60,7 @@ a { color:var(--run); }
 <div class="row">
   <div class="kpi gate"><b>{{ m.accuracy|pct }}</b><span>acurácia · gate {{ '%.0f' % (threshold * 100) }}%</span></div>
   <div class="kpi"><b>{{ m.precision|pct }}</b><span>precisão</span></div>
-  <div class="kpi"><b>{{ m.recall|pct }}</b><span>recall</span></div>
+  <div class="kpi"><b>{{ m.recall|pct }}</b><span>recall · gate {{ '%.0f' % (recall_gate * 100) }}%</span></div>
   <div class="kpi"><b>{{ m.f1|pct }}</b><span>F1</span></div>
   <div class="kpi"><b>{{ hits }}/{{ done }}</b><span>acertos</span></div>
   <div class="kpi"><b>{{ errors }}</b><span>erros do modelo</span></div>

@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 from menuqa.rules import RULES
 
+GATE_ACCURACY = 0.94
+GATE_RECALL = 0.90  # at most 1 bad photo in 10 may reach the menu
+
 
 @dataclass
 class Confusion:
@@ -55,6 +58,11 @@ class Confusion:
             self.fp += 1
         else:
             self.tn += 1
+
+
+def passes_gate(c: "Confusion", accuracy: float = GATE_ACCURACY, recall: float = GATE_RECALL) -> bool:
+    """Release gate: accuracy and recall on bad photos. With no bad photos there is nothing to miss."""
+    return c.accuracy >= accuracy and (c.tp + c.fn == 0 or c.recall >= recall)
 
 
 def confusion(y_true: list[bool], y_pred: list[bool]) -> Confusion:

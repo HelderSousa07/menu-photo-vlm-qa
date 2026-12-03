@@ -4,7 +4,7 @@
 
 Um app de delivery deixa os restaurantes enviarem uma foto para cada item do cardápio. Um modelo de visão e linguagem (VLM) confere cada foto antes de ela ir ao ar: sem texto, sem mãos, o prato certo, uma foto real e um enquadramento decente. Parece uma vitória fácil. O modelo responde rápido, e os motivos que ele dá soam certos.
 
-Este estudo de caso faz a pergunta que uma QA precisa responder antes disso ir para produção: **é bom o bastante, e como a gente sabe?** Ele monta o validador sobre um modelo local (`qwen2.5vl:7b` no Ollama, uma GPU doméstica), coloca o validador atrás de um serviço HTTP e mede tudo com um dataset rotulado, uma matriz de confusão e um gate de release: **pelo menos 94% de acurácia por imagem**.
+Este estudo de caso faz a pergunta que uma QA precisa responder antes disso ir para produção: **é bom o bastante, e como a gente sabe?** Ele monta o validador sobre um modelo local (`qwen2.5vl:7b` no Ollama, uma GPU doméstica), coloca o validador atrás de um serviço HTTP e mede tudo com um dataset rotulado, uma matriz de confusão e um gate de release: **pelo menos 94% de acurácia por imagem e 90% de recall nas fotos ruins**.
 
 O modelo chega a 89,5%. Esta versão não vai para produção, e o harness mostra exatamente por quê.
 
@@ -63,7 +63,7 @@ flowchart LR
     S --> V["Validador"]
     V -->|"1 chamada por imagem<br/>JSON schema"| O{{"Ollama<br/>qwen2.5vl:7b"}}
     H --> M["Matriz de confusão<br/>geral, por prato, por regra"]
-    M --> G{"Acurácia >= 94%?"}
+    M --> G{"Acurácia >= 94%<br/>e recall >= 90%?"}
     G -->|"exit 0 / 1"| CI["CI / release"]
     M --> R["report.html<br/>+ diferença da última execução"]
 ```
@@ -78,7 +78,7 @@ flowchart LR
 | v6 (após ajuste) | 90,0% | 98,8% | 81,0% | 89,0% | 1 | 19 | 100% | 2,45 (~8 min) |
 | v6, gabarito revisado | **89,5%** | 98,8% | 80,0% | 88,4% | 1 | 20 | 100% | 2,24 (~7,5 min) |
 
-- **Gate: reprovado** (89,5% < 94%). Esta versão não vai para produção. Com 200 fotos, o intervalo de confiança de 95% vai de 84,5% a 93,0%: até o limite de cima fica abaixo do gate, então a reprovação não é ruído.
+- **Gate: reprovado** nas duas checagens: acurácia de 89,5% < 94% e recall de 80% < 90%. Esta versão não vai para produção. Com 200 fotos, o intervalo de confiança de 95% vai de 84,5% a 93,0%: até o limite de cima fica abaixo do gate, então a reprovação não é ruído.
 - **A precisão é alta, o recall não.** O modelo quase nunca rejeita uma foto boa (1 em 100), mas 1 em cada 5 fotos ruins chega ao cardápio.
 - **Enquadramento é a regra fraca.** `whole_centered` tem recall de 25%: 15 dos 20 erros são recortes que o modelo aprovou. Os outros 5 são fotos com mãos. Duas redações mais concretas da regra foram piores no conjunto de ajuste: um modelo de 7B não julga enquadramento de forma confiável só pelo prompt.
 - **"Motivo certo" é 100%.** Quando o modelo rejeita uma foto ruim, ele sempre aponta a regra que foi quebrada de verdade. Outras regras podem reprovar junto, como na pizza acima, e é por isso que a tabela por regra mostra 28 alarmes falsos de enquadramento.
@@ -110,7 +110,7 @@ Durante a primeira execução da v6, a GPU ficou sem memória no lote 5. O harne
 - **Um defeito por foto ruim.** Se uma foto quebra duas regras, não dá para saber qual delas o modelo pegou. Defeitos gerados sobre fotos limpas revisadas dão uma matriz por regra limpa de graça.
 - **Revise o gabarito às cegas.** A página de revisão escondia o veredito do modelo. As 8 correções foram todas contra o modelo; quem visse a resposta dele talvez concordasse.
 - **Separe o conjunto de ajuste do de teste.** As mudanças de prompt foram julgadas só no conjunto de ajuste. Senão, a nota do teste mede o quanto você se ajustou ao teste, não o quanto o modelo é bom.
-- **A acurácia esconde o custo de cada erro.** 89,5% parece perto de 94%. "1 em cada 5 fotos ruins chega ao cardápio" soa como o que é. Mostre precisão e recall ao lado do gate.
+- **A acurácia esconde o custo de cada erro.** 89,5% parece perto de 94%. "1 em cada 5 fotos ruins chega ao cardápio" soa como o que é. Por isso o gate também exige 90% de recall nas fotos ruins: no máximo 1 em cada 10 pode chegar ao cardápio, porque aprovar uma foto ruim custa mais do que rejeitar uma boa. Essa checagem entrou depois da primeira análise; ela só deixa o gate mais rígido e não muda o veredito.
 - **Não mude o gate depois de ver o resultado.** Baixar para 90% faria esta versão passar por ruído: a mesma versão fez 90,0% e 89,5% em duas execuções.
 
 ## Como rodar
@@ -152,7 +152,7 @@ Cada execução imprime uma linha por lote e um resumo com a matriz e o gate, e 
 |---|---|
 | Acurácia | Fotos com o veredito certo (aprovada ou rejeitada). O gate: pelo menos 94%. Vem com o intervalo de confiança de 95% (Wilson), porque 200 fotos são uma amostra |
 | Precisão | Das fotos rejeitadas, quantas tinham defeito de verdade |
-| Recall | Das fotos com defeito, quantas foram rejeitadas |
+| Recall | Das fotos com defeito, quantas foram rejeitadas. O gate: pelo menos 90% |
 | F1 | Equilíbrio entre precisão e recall |
 | Motivo certo | Das fotos ruins rejeitadas corretamente, quantas apontaram a regra quebrada de verdade |
 | Por regra | A mesma matriz para cada regra, comparada com o único defeito de cada foto |

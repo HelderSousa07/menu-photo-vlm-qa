@@ -4,7 +4,7 @@
 
 A delivery app lets restaurants upload a photo for each menu item. A vision-language model (VLM) checks each photo before it goes live: no text, no hands, the right dish, a real photo, decent framing. It looks like an easy win. The model answers fast, and its reasons sound right.
 
-This case study asks the question a QA has to answer before that ships: **is it good enough, and how do we know?** It builds the validator on a local model (`qwen2.5vl:7b` on Ollama, one consumer GPU), puts it behind an HTTP service, and measures it with a labeled dataset, a confusion matrix and a release gate: **at least 94% accuracy per image**.
+This case study asks the question a QA has to answer before that ships: **is it good enough, and how do we know?** It builds the validator on a local model (`qwen2.5vl:7b` on Ollama, one consumer GPU), puts it behind an HTTP service, and measures it with a labeled dataset, a confusion matrix and a release gate: **at least 94% accuracy per image and 90% recall on bad photos**.
 
 The model reaches 89.5%. This version does not ship, and the harness shows exactly why.
 
@@ -63,7 +63,7 @@ flowchart LR
     S --> V["Validator"]
     V -->|"1 call per image<br/>JSON schema"| O{{"Ollama<br/>qwen2.5vl:7b"}}
     H --> M["Confusion matrix<br/>overall, per dish, per rule"]
-    M --> G{"Accuracy >= 94%?"}
+    M --> G{"Accuracy >= 94%<br/>and recall >= 90%?"}
     G -->|"exit 0 / 1"| CI["CI / release"]
     M --> R["report.html<br/>+ diff vs. last run"]
 ```
@@ -78,7 +78,7 @@ flowchart LR
 | v6 (after tuning) | 90.0% | 98.8% | 81.0% | 89.0% | 1 | 19 | 100% | 2.45 (~8 min) |
 | v6, reviewed answer key | **89.5%** | 98.8% | 80.0% | 88.4% | 1 | 20 | 100% | 2.24 (~7.5 min) |
 
-- **Gate: failed** (89.5% < 94%). This version does not ship. With 200 photos the 95% confidence interval is 84.5% to 93.0%: even its upper end is below the gate, so the failure is not noise.
+- **Gate: failed** on both checks: accuracy 89.5% < 94% and recall 80% < 90%. This version does not ship. With 200 photos the 95% confidence interval is 84.5% to 93.0%: even its upper end is below the gate, so the failure is not noise.
 - **Precision is high, recall is not.** It almost never rejects a good photo (1 in 100), but 1 in 5 bad photos reaches the menu.
 - **Framing is the weak rule.** `whole_centered` has 25% recall: 15 of the 20 misses are crops the model approved. The other 5 are photos with hands. Two more concrete wordings of the rule did worse on the tune set: a 7B model does not judge framing reliably from the prompt alone.
 - **"Right reason" is 100%.** When the model rejects a bad photo, it always flags the rule that was really broken. Extra rules can fail along with it, as in the pizza above, which is why the per-rule table shows 28 framing false alarms.
@@ -110,7 +110,7 @@ During the first v6 run the GPU ran out of memory at batch 5. The harness stoppe
 - **One defect per bad photo.** If a photo breaks two rules, you cannot tell which one the model caught. Generated defects on reviewed clean photos give a clean per-rule matrix for free.
 - **Review the answer key, blind.** The review page hid the model's verdict. The 8 corrections all went against the model; a reviewer who saw its answer might have agreed with it.
 - **Keep a tune set apart from the test set.** Prompt changes were judged only on the tune set. Otherwise the test score measures how well you fit the test, not how good the model is.
-- **Accuracy hides the cost of each error.** 89.5% sounds close to 94%. 1 bad photo in 5 reaching the menu sounds like what it is. Report precision and recall next to the gate.
+- **Accuracy hides the cost of each error.** 89.5% sounds close to 94%. 1 bad photo in 5 reaching the menu sounds like what it is. So the gate also requires 90% recall on bad photos: at most 1 in 10 may reach the menu, because approving a bad photo costs more than rejecting a good one. This check was added after the first analysis; it only makes the gate stricter and does not change the verdict.
 - **Do not move the gate after seeing the result.** Lowering it to 90% would make this version pass on noise: the same version scored 90.0% and 89.5% in two runs.
 
 ## Try it
@@ -152,7 +152,7 @@ Each run prints one line per batch and a summary with the matrix and the gate, a
 |---|---|
 | Accuracy | Photos with the right verdict (approved/rejected). The gate: at least 94%. Shown with its 95% confidence interval (Wilson), because 200 photos is a sample |
 | Precision | Of the photos rejected, how many really had a defect |
-| Recall | Of the photos with a defect, how many were rejected |
+| Recall | Of the photos with a defect, how many were rejected. The gate: at least 90% |
 | F1 | Balance between precision and recall |
 | Right reason | Of the bad photos correctly rejected, how many flagged the rule that was really broken |
 | Per rule | The same matrix for each rule, against the one defect in each photo |

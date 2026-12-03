@@ -46,7 +46,7 @@ code { font-size:13px; background:#f0f2f5; padding:1px 5px; border-radius:4px; }
 <h1>Validador de fotos de cardápio</h1>
 <div class="verdict {{ '' if passed else 'fail' }}">
   <div class="big">Versão {{ 'Aprovada' if passed else 'Reprovada' }}</div>
-  <div class="sub">Acurácia {{ m.overall.accuracy|pct }} &middot; mínimo {{ threshold|pct }} &middot; versão <code>{{ meta.validator_version }}</code></div>
+  <div class="sub">Acurácia {{ m.overall.accuracy|pct }} &middot; mínimo {{ threshold|pct }} &middot; Recall {{ m.overall.recall|pct }} &middot; mínimo {{ recall_gate|pct }} &middot; versão <code>{{ meta.validator_version }}</code></div>
 </div>
 {% if partial %}<div class="banner"><b>Execução parcial: apenas {{ partial }}</b> &mdash; o veredito vale só para esta categoria.</div>{% endif %}
 <div class="meta">Partição: {{ meta.split }} &middot; {{ meta.images }} imagens &middot; duração {{ meta.duration_s }} s</div>

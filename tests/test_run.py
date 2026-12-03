@@ -137,4 +137,4 @@ def test_summary_shows_matrix_and_gate():
          "right_reason_rate": 1.0, "errors": 0}
     out = summary(m, 2.2)
     assert "80 (TP)" in out and "20 (FN)" in out and "accuracy 89.5%" in out
-    assert "gate 94%: FAILED (exit 1)" in out and "no_text 100%" in out
+    assert "gate accuracy 94% + recall 90%: FAILED (exit 1)" in out and "no_text 100%" in out

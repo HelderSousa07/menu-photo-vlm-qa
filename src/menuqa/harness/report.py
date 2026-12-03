@@ -4,7 +4,7 @@ from pathlib import Path
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 from menuqa.harness.history import is_correct
-from menuqa.harness.metrics import Confusion
+from menuqa.harness.metrics import GATE_RECALL, Confusion, passes_gate
 from menuqa.rules import CATEGORIES, RULE_TEXT
 
 _env = Environment(loader=PackageLoader("menuqa.harness", "templates"), autoescape=select_autoescape(["j2", "html"]))
@@ -23,8 +23,8 @@ def render_report(run_dir: Path, metrics: dict, rows: list[dict], meta: dict,
     wrong = [r for r in rows if r.get("error") is None and not is_correct(r)]
     category = meta.get("category")
     html = _env.get_template("report.html.j2").render(
-        m=metrics, meta=meta, cmp=comparison, threshold=threshold,
-        passed=metrics["overall"].accuracy >= threshold,
+        m=metrics, meta=meta, cmp=comparison, threshold=threshold, recall_gate=GATE_RECALL,
+        passed=passes_gate(metrics["overall"], threshold),
         false_pos=[card(r) for r in wrong if r["expected"] == "aprovada"],
         false_neg=[card(r) for r in wrong if r["expected"] == "rejeitada"],
         errors=[card(r) for r in rows if r.get("error") is not None],
@@ -70,7 +70,7 @@ def render_live(run_dir: Path, rows: list[dict], done: list[dict], running: list
         m=m, errors=errors, hits=sum(map(is_correct, done)),
         done=len(done), total=len(rows), batch=min(len(done) // 20 + 1, -(-len(rows) // 20)),
         batches=-(-len(rows) // 20), groups=groups.items(), categories=CATEGORIES, threshold=threshold,
-        passed=bool(done) and m.accuracy >= threshold, finished=finished, sec_per_image=spi, eta=eta,
+        recall_gate=GATE_RECALL, passed=bool(done) and passes_gate(m, threshold), finished=finished, sec_per_image=spi, eta=eta,
         split=meta.get("split"), category=meta.get("category"),
         version=done[0].get("validator_version") if done else None,
     )

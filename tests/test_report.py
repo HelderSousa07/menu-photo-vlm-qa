@@ -52,8 +52,10 @@ def test_report_passes_and_shows_comparison(tmp_path):
 
 def test_gate_exit_codes():
     assert GATE == 0.94
-    assert gate_exit_code(0.94) == 0
-    assert gate_exit_code(0.9399) == 1
+    assert gate_exit_code(Confusion(tp=90, fn=10, tn=100)) == 0         # 95% accuracy, 90% recall
+    assert gate_exit_code(Confusion(tp=89, fn=11, tn=100)) == 1         # 94.5% accuracy, 89% recall
+    assert gate_exit_code(Confusion(tp=99, fn=1, tn=0, fp=7)) == 1      # 99% recall, 92.5% accuracy
+    assert gate_exit_code(Confusion(tn=10)) == 0                        # no bad photos: nothing to miss
 
 
 def test_verdict_does_not_round_up_to_the_threshold(tmp_path):
